@@ -17,8 +17,27 @@ import {
   TINGKAT_KESULITAN_OPTIONS,
   getFaseInfo,
 } from '../data/curriculum';
-import type { GayaStimulus, LevelKesulitan, SoalRequestInput } from '../types/soal';
-import { processLogoFile } from '../utils/imageHelper';
+import type {
+  FormGambarItem,
+  GayaStimulus,
+  LevelKesulitan,
+  SoalRequestInput,
+  TargetBagianGambar,
+} from '../types/soal';
+import {
+  extractDataUrlParts,
+  processLogoFile,
+  processQuestionImageFile,
+} from '../utils/imageHelper';
+
+const MAX_FORM_IMAGES = 4;
+
+const TARGET_BAGIAN_OPTIONS: { value: TargetBagianGambar; label: string }[] = [
+  { value: 'stimulus', label: 'Stimulus' },
+  { value: 'pilihan_ganda', label: 'Pilihan Ganda' },
+  { value: 'isian_singkat', label: 'Isian Singkat & Melengkapi' },
+  { value: 'uraian', label: 'Uraian' },
+];
 
 interface LogoUploadFieldProps {
   id: string;
@@ -189,10 +208,99 @@ export function SoalForm({
 }: SoalFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
+  const [imageParamError, setImageParamError] = useState<string | null>(null);
+  const [uploadingQuestionImage, setUploadingQuestionImage] = useState(false);
+  const questionImageInputRef = useRef<HTMLInputElement | null>(null);
   const [isCustomMapel, setIsCustomMapel] = useState(
     !MATA_PELAJARAN_SD.includes(value.mataPelajaran) && value.mataPelajaran !== '',
   );
   const jumlahLogo = (value.logoPemerintah ? 1 : 0) + (value.logoSekolah ? 1 : 0);
+  const gambarList = value.gambarSoal ?? [];
+
+  const getMaxCountForTarget = (target: TargetBagianGambar): number => {
+    switch (target) {
+      case 'stimulus':
+        return value.sertakanStimulus ? Math.max(1, value.jumlahStimulus) : 0;
+      case 'pilihan_ganda':
+        return value.jumlahPilihanGanda;
+      case 'isian_singkat':
+        return value.jumlahIsianSingkat;
+      case 'uraian':
+        return value.jumlahUraian;
+    }
+  };
+
+  const getDefaultTarget = (): TargetBagianGambar => {
+    if (value.jumlahPilihanGanda > 0) return 'pilihan_ganda';
+    if (value.sertakanStimulus && value.jumlahStimulus > 0) return 'stimulus';
+    if (value.jumlahIsianSingkat > 0) return 'isian_singkat';
+    if (value.jumlahUraian > 0) return 'uraian';
+    return 'pilihan_ganda';
+  };
+
+  const handleAddQuestionImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (files.length === 0) return;
+    setImageParamError(null);
+    setUploadingQuestionImage(true);
+    try {
+      const remaining = MAX_FORM_IMAGES - gambarList.length;
+      if (remaining <= 0) {
+        setImageParamError(`Maksimal ${MAX_FORM_IMAGES} gambar per paket soal.`);
+        return;
+      }
+      const nextItems: FormGambarItem[] = [];
+      let nextIdx = gambarList.length + 1;
+      for (const file of files.slice(0, remaining)) {
+        const processed = await processQuestionImageFile(file);
+        const { mimeType } = extractDataUrlParts(processed.dataUrl);
+        const defaultTarget = getDefaultTarget();
+        const usedIds = new Set([...gambarList, ...nextItems].map((g) => g.id));
+        while (usedIds.has(`GAMBAR-${nextIdx}`)) nextIdx++;
+        nextItems.push({
+          id: `GAMBAR-${nextIdx}`,
+          image: processed,
+          mimeType,
+          targetBagian: defaultTarget,
+          jumlahSoal: 1,
+          keterangan: '',
+        });
+        nextIdx++;
+      }
+      update('gambarSoal', [...gambarList, ...nextItems]);
+    } catch (err) {
+      setImageParamError(
+        err instanceof Error ? err.message : 'Gagal memuat gambar.',
+      );
+    } finally {
+      setUploadingQuestionImage(false);
+      if (questionImageInputRef.current) questionImageInputRef.current.value = '';
+    }
+  };
+
+  const updateGambarItem = (id: string, patch: Partial<FormGambarItem>) => {
+    const nextList = gambarList.map((item) =>
+      item.id === id ? { ...item, ...patch } : item,
+    );
+    // Auto-enable stimulus if user chooses Stimulus target
+    if (patch.targetBagian === 'stimulus' && !value.sertakanStimulus) {
+      onChange({
+        ...value,
+        sertakanStimulus: true,
+        jumlahStimulus: Math.max(1, value.jumlahStimulus),
+        gambarSoal: nextList,
+      });
+      return;
+    }
+    update('gambarSoal', nextList);
+  };
+
+  const removeGambarItem = (id: string) => {
+    update(
+      'gambarSoal',
+      gambarList.filter((item) => item.id !== id),
+    );
+  };
 
   const faseInfo = getFaseInfo(value.kelas);
   const totalSoal =
@@ -570,6 +678,201 @@ export function SoalForm({
             <p className="mt-2 text-xs text-red-700 font-medium">
               Pilih minimal 1 butir soal untuk membuat paket.
             </p>
+          )}
+        </div>
+
+        {/* Gambar Pendukung Soal (Multimodal AI) */}
+        <div className="pt-3 border-t border-slate-200">
+          <div className="flex items-start justify-between gap-3 mb-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                Gambar Pendukung Soal (Opsional)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                Unggah gambar agar pertanyaan yang dibuat AI menyesuaikan isi gambar, lalu tentukan bagian dan jumlah soal yang memakainya.
+              </p>
+            </div>
+            <span className="text-xs text-slate-500 tabular-nums shrink-0 pt-0.5">
+              {gambarList.length}/{MAX_FORM_IMAGES}
+            </span>
+          </div>
+
+          <input
+            ref={questionImageInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            multiple
+            onChange={handleAddQuestionImage}
+            className="sr-only"
+          />
+
+          {gambarList.length > 0 && (
+            <div className="space-y-3 mb-3">
+              {gambarList.map((item, idx) => {
+                const maxForTarget = getMaxCountForTarget(item.targetBagian);
+                const clampedJumlah =
+                  maxForTarget > 0 ? Math.min(item.jumlahSoal, maxForTarget) : 0;
+                const autoPosLabel =
+                  item.image.position === 'atas'
+                    ? 'Otomatis: Atas · Besar'
+                    : 'Otomatis: Samping · Sedang';
+
+                return (
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2.5"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="h-14 w-16 rounded-md border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
+                        <img
+                          src={item.image.dataUrl}
+                          alt={item.keterangan || `Gambar ${idx + 1}`}
+                          className="h-full w-full object-contain p-0.5"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-slate-900 font-mono">
+                            {item.id}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeGambarItem(item.id)}
+                            aria-label={`Hapus ${item.id}`}
+                            className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-red-700 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Hapus
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          {autoPosLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                      <div className="sm:col-span-7">
+                        <label
+                          htmlFor={`target-${item.id}`}
+                          className="block text-[11px] font-medium text-slate-700 mb-1"
+                        >
+                          Pasang pada bagian
+                        </label>
+                        <select
+                          id={`target-${item.id}`}
+                          value={item.targetBagian}
+                          onChange={(e) => {
+                            const nextTarget = e.target.value as TargetBagianGambar;
+                            const nextMax =
+                              nextTarget === 'stimulus'
+                                ? Math.max(1, value.jumlahStimulus)
+                                : nextTarget === 'pilihan_ganda'
+                                  ? value.jumlahPilihanGanda
+                                  : nextTarget === 'isian_singkat'
+                                    ? value.jumlahIsianSingkat
+                                    : value.jumlahUraian;
+                            updateGambarItem(item.id, {
+                              targetBagian: nextTarget,
+                              jumlahSoal:
+                                nextMax > 0
+                                  ? Math.min(item.jumlahSoal, nextMax)
+                                  : 1,
+                            });
+                          }}
+                          className="w-full h-8 px-2 text-xs rounded-md border border-slate-300 bg-white text-slate-900"
+                        >
+                          {TARGET_BAGIAN_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="sm:col-span-5">
+                        <label
+                          htmlFor={`jml-${item.id}`}
+                          className="block text-[11px] font-medium text-slate-700 mb-1"
+                        >
+                          {item.targetBagian === 'stimulus'
+                            ? 'Jumlah stimulus'
+                            : 'Jumlah soal'}
+                        </label>
+                        <select
+                          id={`jml-${item.id}`}
+                          value={clampedJumlah || 1}
+                          disabled={maxForTarget < 1}
+                          onChange={(e) =>
+                            updateGambarItem(item.id, {
+                              jumlahSoal: Number(e.target.value),
+                            })
+                          }
+                          className="w-full h-8 px-2 text-xs tabular-nums rounded-md border border-slate-300 bg-white text-slate-900 disabled:bg-slate-100 disabled:text-slate-400"
+                        >
+                          {maxForTarget < 1 ? (
+                            <option value={0}>0 (tambah soal dulu)</option>
+                          ) : (
+                            Array.from({ length: maxForTarget }, (_, i) => i + 1).map(
+                              (n) => (
+                                <option key={n} value={n}>
+                                  {n} {item.targetBagian === 'stimulus' ? 'stimulus' : 'soal'}
+                                </option>
+                              ),
+                            )
+                          )}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`ket-${item.id}`}
+                        className="block text-[11px] font-medium text-slate-700 mb-1"
+                      >
+                        Keterangan / fokus gambar (opsional)
+                      </label>
+                      <input
+                        id={`ket-${item.id}`}
+                        type="text"
+                        value={item.keterangan}
+                        onChange={(e) =>
+                          updateGambarItem(item.id, { keterangan: e.target.value })
+                        }
+                        placeholder="Contoh: Bangun persegi panjang 8 cm x 5 cm / Diagram siklus air"
+                        className="w-full h-8 px-2.5 text-xs rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400"
+                      />
+                    </div>
+
+                    {maxForTarget < 1 && (
+                      <p className="text-[11px] text-amber-800">
+                        Jumlah soal pada bagian ini masih 0. Naikkan jumlahnya di atas agar gambar dapat digunakan.
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {gambarList.length < MAX_FORM_IMAGES && (
+            <button
+              type="button"
+              disabled={uploadingQuestionImage}
+              onClick={() => questionImageInputRef.current?.click()}
+              className="w-full h-9 inline-flex items-center justify-center gap-2 px-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/50 hover:bg-teal-50/50 hover:border-teal-400 text-xs font-medium text-slate-700 hover:text-teal-800 transition-colors cursor-pointer"
+            >
+              <ImagePlus className="h-3.5 w-3.5" />
+              {uploadingQuestionImage
+                ? 'Memproses gambar...'
+                : gambarList.length === 0
+                  ? 'Unggah Gambar untuk Soal'
+                  : 'Tambah Gambar Lain'}
+            </button>
+          )}
+
+          {imageParamError && (
+            <p className="mt-1.5 text-[11px] text-red-700">{imageParamError}</p>
           )}
         </div>
 

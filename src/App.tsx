@@ -5,8 +5,11 @@ import { SoalForm } from './components/SoalForm';
 import { DEFAULT_SOAL_INPUT } from './data/curriculum';
 import type {
   ActiveDocumentTab,
+  FormGambarItem,
   GeneratedSoalPackage,
+  QuestionImage,
   SoalRequestInput,
+  TargetBagianGambar,
 } from './types/soal';
 import {
   deletePackageFromHistory,
@@ -15,7 +18,11 @@ import {
   loadHistory,
   savePackageToHistory,
 } from './utils/exporters';
-import { loadKopSettings, saveKopSettings } from './utils/imageHelper';
+import {
+  extractDataUrlParts,
+  loadKopSettings,
+  saveKopSettings,
+} from './utils/imageHelper';
 
 export default function App() {
   const [formInput, setFormInput] = useState<SoalRequestInput>(DEFAULT_SOAL_INPUT);
@@ -108,10 +115,42 @@ export default function App() {
     }
 
     try {
+      const getSectionMaxCount = (target: TargetBagianGambar): number => {
+        switch (target) {
+          case 'stimulus':
+            return formInput.sertakanStimulus ? formInput.jumlahStimulus : 0;
+          case 'pilihan_ganda':
+            return formInput.jumlahPilihanGanda;
+          case 'isian_singkat':
+            return formInput.jumlahIsianSingkat;
+          case 'uraian':
+            return formInput.jumlahUraian;
+        }
+      };
+
+      const gambarMap = new Map<string, FormGambarItem>();
+      const apiGambarPayload = (formInput.gambarSoal ?? [])
+        .map((item) => {
+          const maxCount = getSectionMaxCount(item.targetBagian);
+          if (maxCount <= 0) return null;
+          const parts = extractDataUrlParts(item.image.dataUrl);
+          gambarMap.set(item.id, item);
+          return {
+            id: item.id,
+            mimeType: item.mimeType || parts.mimeType,
+            dataBase64: parts.base64,
+            targetBagian: item.targetBagian,
+            jumlahSoal: Math.max(1, Math.min(item.jumlahSoal, maxCount)),
+            keterangan: item.keterangan.trim(),
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+
       const apiPayload = {
         ...formInput,
         logoPemerintah: undefined,
         logoSekolah: undefined,
+        gambarSoal: apiGambarPayload,
       };
       const response = await fetch('/api/generate-soal', {
         method: 'POST',
@@ -128,6 +167,25 @@ export default function App() {
       }
 
       const rawGenerated = data as GeneratedSoalPackage;
+      const attachGambar = <
+        T extends { gambarRef?: string; gambar?: QuestionImage },
+      >(
+        items: T[],
+      ): T[] =>
+        items.map((item) => {
+          const matched = item.gambarRef
+            ? gambarMap.get(item.gambarRef)
+            : undefined;
+          if (!matched) return item;
+          return {
+            ...item,
+            gambar: {
+              ...matched.image,
+              caption: matched.keterangan.trim() || matched.image.caption || '',
+            },
+          };
+        });
+
       const generated: GeneratedSoalPackage = {
         ...rawGenerated,
         input: {
@@ -137,7 +195,12 @@ export default function App() {
           alamatSekolah: formInput.alamatSekolah,
           logoPemerintah: formInput.logoPemerintah,
           logoSekolah: formInput.logoSekolah,
+          gambarSoal: undefined,
         },
+        stimulus: attachGambar(rawGenerated.stimulus),
+        pilihanGanda: attachGambar(rawGenerated.pilihanGanda),
+        isianSingkat: attachGambar(rawGenerated.isianSingkat),
+        uraian: attachGambar(rawGenerated.uraian),
       };
       setCurrentPackage(generated);
       setActiveTab('naskah');
@@ -165,6 +228,7 @@ export default function App() {
       logoSekolah: formInput.logoSekolah,
       namaGuru: formInput.namaGuru,
       tahunAjaran: formInput.tahunAjaran,
+      gambarSoal: [],
     });
     setErrorMessage(null);
   };
@@ -212,6 +276,7 @@ export default function App() {
       alamatSekolah: pkg.input.alamatSekolah ?? '',
       logoPemerintah: pkg.input.logoPemerintah ?? '',
       logoSekolah: pkg.input.logoSekolah ?? '',
+      gambarSoal: [],
     });
     setErrorMessage(null);
     setActiveTab('naskah');

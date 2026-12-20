@@ -8,6 +8,11 @@ export type GayaStimulus =
 
 export type ImagePosition = 'atas' | 'samping' | 'bawah';
 export type ImageSize = 'kecil' | 'sedang' | 'besar';
+export type TargetBagianGambar =
+  | 'stimulus'
+  | 'pilihan_ganda'
+  | 'isian_singkat'
+  | 'uraian';
 
 export interface QuestionImage {
   dataUrl: string;
@@ -15,6 +20,15 @@ export interface QuestionImage {
   size: ImageSize;
   caption?: string;
   aspectRatio?: number;
+}
+
+export interface FormGambarItem {
+  id: string;
+  image: QuestionImage;
+  mimeType: string;
+  targetBagian: TargetBagianGambar;
+  jumlahSoal: number;
+  keterangan: string;
 }
 
 export interface SoalRequestInput {
@@ -40,6 +54,7 @@ export interface SoalRequestInput {
   alokasiWaktu: string;
   tahunAjaran: string;
   jenisAsesmen: string;
+  gambarSoal?: FormGambarItem[];
 }
 
 export interface StimulusItem {
@@ -48,6 +63,7 @@ export interface StimulusItem {
   jenis: string;
   isi: string;
   gambar?: QuestionImage;
+  gambarRef?: string;
   tabelData?: {
     headers: string[];
     rows: string[][];
@@ -60,6 +76,7 @@ export interface PilihanGandaItem {
   stimulusId?: string;
   pertanyaan: string;
   gambar?: QuestionImage;
+  gambarRef?: string;
   opsi: {
     huruf: string;
     teks: string;
@@ -76,6 +93,7 @@ export interface IsianSingkatItem {
   stimulusId?: string;
   pertanyaan: string;
   gambar?: QuestionImage;
+  gambarRef?: string;
   kunciJawaban: string;
   alternatifJawaban?: string;
   pembahasan: string;
@@ -89,6 +107,7 @@ export interface UraianItem {
   stimulusId?: string;
   pertanyaan: string;
   gambar?: QuestionImage;
+  gambarRef?: string;
   kunciJawaban: string;
   rubrikPenskoran: {
     kriteria: string;

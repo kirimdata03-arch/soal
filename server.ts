@@ -16,6 +16,24 @@ const ai = new GoogleGenAI({
   httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
 });
 
+interface RawGambarInput {
+  id?: string;
+  mimeType?: string;
+  dataBase64?: string;
+  targetBagian?: string;
+  jumlahSoal?: number;
+  keterangan?: string;
+}
+
+interface ValidGambarInput {
+  id: string;
+  mimeType: string;
+  dataBase64: string;
+  targetBagian: 'stimulus' | 'pilihan_ganda' | 'isian_singkat' | 'uraian';
+  jumlahSoal: number;
+  keterangan: string;
+}
+
 interface RequestPayload {
   mataPelajaran?: string;
   kelas?: number;
@@ -37,6 +55,7 @@ interface RequestPayload {
   alokasiWaktu?: string;
   tahunAjaran?: string;
   jenisAsesmen?: string;
+  gambarSoal?: RawGambarInput[];
 }
 
 interface RawOption {
@@ -49,6 +68,7 @@ interface RawStimulus {
   judul?: string;
   jenis?: string;
   isi?: string;
+  gambarRef?: string;
   tabelData?: {
     headers?: string[];
     rows?: string[][];
@@ -59,6 +79,7 @@ interface RawStimulus {
 interface RawPG {
   nomor?: number;
   stimulusId?: string;
+  gambarRef?: string;
   pertanyaan?: string;
   opsi?: RawOption[];
   kunciJawaban?: string;
@@ -71,6 +92,7 @@ interface RawPG {
 interface RawIsian {
   nomor?: number;
   stimulusId?: string;
+  gambarRef?: string;
   pertanyaan?: string;
   kunciJawaban?: string;
   alternatifJawaban?: string;
@@ -83,6 +105,7 @@ interface RawIsian {
 interface RawUraian {
   nomor?: number;
   stimulusId?: string;
+  gambarRef?: string;
   pertanyaan?: string;
   kunciJawaban?: string;
   rubrikPenskoran?: { kriteria?: string; skor?: number }[];
@@ -155,6 +178,7 @@ const RESPONSE_SCHEMA = {
           judul: { type: 'string', description: 'Judul stimulus yang menarik.' },
           jenis: { type: 'string', description: 'Contoh: Cerita Kontekstual, Teks Informasi, Tabel Data, atau Percakapan.' },
           isi: { type: 'string', description: 'Isi lengkap wacana atau pengantar stimulus. Gunakan baris baru bila berupa dialog atau paragraf.' },
+          gambarRef: { type: 'string', description: 'ID gambar yang diunggah (misalnya GAMBAR-1) jika stimulus ini memakai gambar tersebut.' },
           tabelData: {
             type: 'object',
             properties: {
@@ -183,6 +207,7 @@ const RESPONSE_SCHEMA = {
         properties: {
           nomor: { type: 'integer' },
           stimulusId: { type: 'string', description: 'ID stimulus terkait jika mengacu pada stimulus, kosongkan jika soal mandiri.' },
+          gambarRef: { type: 'string', description: 'ID gambar yang diunggah (misalnya GAMBAR-1) jika butir ini mengacu pada gambar tersebut.' },
           pertanyaan: { type: 'string' },
           opsi: {
             type: 'array',
@@ -220,6 +245,7 @@ const RESPONSE_SCHEMA = {
         properties: {
           nomor: { type: 'integer' },
           stimulusId: { type: 'string' },
+          gambarRef: { type: 'string', description: 'ID gambar yang diunggah (misalnya GAMBAR-1) jika butir ini mengacu pada gambar tersebut.' },
           pertanyaan: { type: 'string', description: 'Soal isian singkat atau kalimat melengkapi dengan tanda titik-titik (..........).' },
           kunciJawaban: { type: 'string' },
           alternatifJawaban: { type: 'string', description: 'Variasi jawaban lain yang masih diterima bila ada.' },
@@ -246,6 +272,7 @@ const RESPONSE_SCHEMA = {
         properties: {
           nomor: { type: 'integer' },
           stimulusId: { type: 'string' },
+          gambarRef: { type: 'string', description: 'ID gambar yang diunggah (misalnya GAMBAR-1) jika butir ini mengacu pada gambar tersebut.' },
           pertanyaan: { type: 'string' },
           kunciJawaban: { type: 'string', description: 'Contoh jawaban lengkap dan jelas.' },
           rubrikPenskoran: {
@@ -344,7 +371,7 @@ function mapGeminiError(error: unknown): { status: number; message: string } {
 }
 
 const app = express();
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '6mb' }));
 
 app.post('/api/generate-soal', async (req, res) => {
   const body = (req.body ?? {}) as RequestPayload;
@@ -416,6 +443,62 @@ app.post('/api/generate-soal', async (req, res) => {
     '- Jangan menambahkan teks markdown seperti **tebal** atau ``` di dalam JSON.',
   ].join('\n');
 
+  const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
+  const ALLOWED_TARGETS = new Set(['stimulus', 'pilihan_ganda', 'isian_singkat', 'uraian']);
+  const targetMaxMap = {
+    stimulus: jumlahStimulus,
+    pilihan_ganda: jumlahPilihanGanda,
+    isian_singkat: jumlahIsianSingkat,
+    uraian: jumlahUraian,
+  };
+  const targetLabelMap = {
+    stimulus: 'Stimulus',
+    pilihan_ganda: 'Pilihan Ganda',
+    isian_singkat: 'Isian Singkat & Melengkapi',
+    uraian: 'Uraian',
+  };
+
+  const validGambar: ValidGambarInput[] = (Array.isArray(body.gambarSoal) ? body.gambarSoal : [])
+    .slice(0, 4)
+    .map((g, idx) => {
+      const mimeType = String(g.mimeType ?? '').toLowerCase();
+      const dataBase64 = String(g.dataBase64 ?? '').trim();
+      const rawTarget = String(g.targetBagian ?? 'pilihan_ganda');
+      const targetBagian = (
+        ALLOWED_TARGETS.has(rawTarget) ? rawTarget : 'pilihan_ganda'
+      ) as ValidGambarInput['targetBagian'];
+      const maxForTarget = targetMaxMap[targetBagian];
+      return {
+        id: String(g.id || `GAMBAR-${idx + 1}`).trim(),
+        mimeType,
+        dataBase64,
+        targetBagian,
+        jumlahSoal: maxForTarget > 0 ? sanitizeInt(g.jumlahSoal, 1, 1, maxForTarget) : 0,
+        keterangan: String(g.keterangan ?? '').trim(),
+      };
+    })
+    .filter(
+      (g) =>
+        ALLOWED_MIMES.has(g.mimeType) &&
+        g.dataBase64.length > 0 &&
+        g.dataBase64.length < 2_500_000 &&
+        g.jumlahSoal > 0,
+    );
+
+  const gambarInstructions =
+    validGambar.length > 0
+      ? [
+          '',
+          'Instruksi GAMBAR YANG DIUNGGAH (WAJIB diikuti dengan teliti):',
+          '- Amati secara visual seluruh gambar yang dilampirkan di bawah.',
+          ...validGambar.map(
+            (g) =>
+              `- ${g.id} (Pasang di bagian ${targetLabelMap[g.targetBagian]}, tepat ${g.jumlahSoal} ${g.targetBagian === 'stimulus' ? 'stimulus' : 'soal'}):${g.keterangan ? ` Fokus/keterangan guru: "${g.keterangan}".` : ''} Buat isi ${g.targetBagian === 'stimulus' ? 'stimulus' : 'pertanyaan, opsi/jawaban, dan pembahasan'} yang secara langsung merujuk dan sesuai dengan detail nyata pada ${g.id} (misalnya "Perhatikan gambar di atas/samping!"), serta isi field gambarRef dengan "${g.id}".`,
+          ),
+          '- Pastikan jumlah item yang memakai setiap gambarRef tepat sesuai permintaan di atas.',
+        ].join('\n')
+      : '';
+
   const prompt = [
     'Buatkan satu paket asesmen Sekolah Dasar yang lengkap berdasarkan data berikut:',
     `- Mata Pelajaran: ${mataPelajaran}`,
@@ -434,10 +517,29 @@ app.post('/api/generate-soal', async (req, res) => {
     `- Pilihan Ganda Biasa: Tepat ${jumlahPilihanGanda} soal (${jumlahOpsiPG} opsi jawaban: ${daftarHuruf}), skor 1 per soal, nomor mulai dari 1.`,
     `- Isian Singkat & Melengkapi: Tepat ${jumlahIsianSingkat} soal, skor 2 per soal, nomor melanjutkan setelah Pilihan Ganda.`,
     `- Uraian: Tepat ${jumlahUraian} soal, skorMaksimal 4 per soal, nomor melanjutkan setelah Isian Singkat.`,
+    gambarInstructions,
     '',
     'Jika jumlah suatu jenis soal adalah 0, kembalikan array kosong [] untuk jenis tersebut.',
     'Pastikan setiap butir memiliki indikatorSoal operasional yang rapi, levelKognitif, kunciJawaban, dan pembahasan yang edukatif.',
   ].join('\n');
+
+  const interactionInput =
+    validGambar.length > 0
+      ? [
+          ...validGambar.flatMap((g) => [
+            {
+              type: 'text' as const,
+              text: `Referensi ${g.id} untuk bagian ${targetLabelMap[g.targetBagian]} (${g.jumlahSoal} ${g.targetBagian === 'stimulus' ? 'stimulus' : 'soal'})${g.keterangan ? ` — ${g.keterangan}` : ''}:`,
+            },
+            {
+              type: 'image' as const,
+              mime_type: g.mimeType,
+              data: g.dataBase64,
+            },
+          ]),
+          { type: 'text' as const, text: prompt },
+        ]
+      : prompt;
 
   let parsed: RawPackage | null = null;
   let lastError: unknown = null;
@@ -446,7 +548,7 @@ app.post('/api/generate-soal', async (req, res) => {
     try {
       const interaction = await ai.interactions.create({
         model: 'gemini-helium',
-        input: prompt,
+        input: interactionInput,
         system_instruction: systemInstruction,
         generation_config: {
           thinking_level: 'medium',
@@ -481,8 +583,14 @@ app.post('/api/generate-soal', async (req, res) => {
     return;
   }
 
-  // Normalize numbering, opsi letters, stimulus links, scores, and build consistent kisi-kisi
+  // Normalize numbering, opsi letters, stimulus links, gambarRef, scores, and build consistent kisi-kisi
   const allowedLetters = kelas <= 2 ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D'];
+  const validGambarIds = new Set(validGambar.map((g) => g.id));
+  const cleanGambarRef = (raw?: string): string | undefined => {
+    const trimmed = String(raw ?? '').trim();
+    return trimmed && validGambarIds.has(trimmed) ? trimmed : undefined;
+  };
+
   const stimulus = (Array.isArray(parsed.stimulus) ? parsed.stimulus : [])
     .slice(0, jumlahStimulus)
     .map((s, idx) => {
@@ -494,11 +602,13 @@ app.post('/api/generate-soal', async (req, res) => {
         rawTable.headers.length > 0 &&
         Array.isArray(rawTable.rows) &&
         rawTable.rows.length > 0;
+      const gambarRef = cleanGambarRef(s.gambarRef);
       return {
         id,
         judul: (s.judul || `Stimulus ${idx + 1}`).trim(),
         jenis: (s.jenis || 'Konteks Pembelajaran').trim(),
         isi: (s.isi || '').trim(),
+        ...(gambarRef ? { gambarRef } : {}),
         ...(hasValidTable
           ? {
               tabelData: {
@@ -531,9 +641,11 @@ app.post('/api/generate-soal', async (req, res) => {
       const stimId = q.stimulusId && validStimulusIds.has(q.stimulusId.trim())
         ? q.stimulusId.trim()
         : undefined;
+      const gambarRef = cleanGambarRef(q.gambarRef);
       return {
         nomor,
         ...(stimId ? { stimulusId: stimId } : {}),
+        ...(gambarRef ? { gambarRef } : {}),
         pertanyaan: String(q.pertanyaan ?? '').trim(),
         opsi: normalizedOpsi,
         kunciJawaban,
@@ -551,9 +663,11 @@ app.post('/api/generate-soal', async (req, res) => {
       const stimId = q.stimulusId && validStimulusIds.has(q.stimulusId.trim())
         ? q.stimulusId.trim()
         : undefined;
+      const gambarRef = cleanGambarRef(q.gambarRef);
       return {
         nomor,
         ...(stimId ? { stimulusId: stimId } : {}),
+        ...(gambarRef ? { gambarRef } : {}),
         pertanyaan: String(q.pertanyaan ?? '').trim(),
         kunciJawaban: String(q.kunciJawaban ?? '').trim(),
         ...(q.alternatifJawaban ? { alternatifJawaban: String(q.alternatifJawaban).trim() } : {}),
@@ -571,6 +685,7 @@ app.post('/api/generate-soal', async (req, res) => {
       const stimId = q.stimulusId && validStimulusIds.has(q.stimulusId.trim())
         ? q.stimulusId.trim()
         : undefined;
+      const gambarRef = cleanGambarRef(q.gambarRef);
       const rubrik = (Array.isArray(q.rubrikPenskoran) ? q.rubrikPenskoran : [])
         .filter((r) => r && r.kriteria)
         .map((r) => ({
@@ -582,6 +697,7 @@ app.post('/api/generate-soal', async (req, res) => {
       return {
         nomor,
         ...(stimId ? { stimulusId: stimId } : {}),
+        ...(gambarRef ? { gambarRef } : {}),
         pertanyaan: String(q.pertanyaan ?? '').trim(),
         kunciJawaban: String(q.kunciJawaban ?? '').trim(),
         rubrikPenskoran:
@@ -599,6 +715,53 @@ app.post('/api/generate-soal', async (req, res) => {
         skorMaksimal,
       };
     });
+
+  // Deterministically guarantee exact requested gambarRef count per target section
+  const enforceSectionGambar = <T extends { gambarRef?: string }>(
+    items: T[],
+    target: ValidGambarInput['targetBagian'],
+  ) => {
+    const specs = validGambar.filter((g) => g.targetBagian === target);
+    if (specs.length === 0 || items.length === 0) return;
+
+    const assignedCounts = new Map<string, number>();
+    const validIdsForTarget = new Set(specs.map((g) => g.id));
+    const maxMap = new Map(specs.map((g) => [g.id, g.jumlahSoal]));
+
+    // Clear refs not targeting this section or exceeding quota
+    for (const item of items) {
+      if (!item.gambarRef) continue;
+      if (!validIdsForTarget.has(item.gambarRef)) {
+        delete item.gambarRef;
+        continue;
+      }
+      const used = assignedCounts.get(item.gambarRef) ?? 0;
+      const limit = maxMap.get(item.gambarRef) ?? 0;
+      if (used >= limit) {
+        delete item.gambarRef;
+      } else {
+        assignedCounts.set(item.gambarRef, used + 1);
+      }
+    }
+
+    // Fill missing quota onto unassigned items sequentially
+    for (const spec of specs) {
+      let used = assignedCounts.get(spec.id) ?? 0;
+      for (const item of items) {
+        if (used >= spec.jumlahSoal) break;
+        if (!item.gambarRef) {
+          item.gambarRef = spec.id;
+          used++;
+        }
+      }
+      assignedCounts.set(spec.id, used);
+    }
+  };
+
+  enforceSectionGambar(stimulus, 'stimulus');
+  enforceSectionGambar(pilihanGanda, 'pilihan_ganda');
+  enforceSectionGambar(isianSingkat, 'isian_singkat');
+  enforceSectionGambar(uraian, 'uraian');
 
   const kisiKisi = [
     ...pilihanGanda.map((q) => ({

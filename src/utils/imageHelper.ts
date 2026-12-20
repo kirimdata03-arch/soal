@@ -74,7 +74,7 @@ export async function processQuestionImageFile(file: File): Promise<QuestionImag
   const img = await loadImage(rawUrl);
 
   const aspectRatio = img.height > 0 ? img.width / img.height : 1;
-  const maxDim = 920;
+  const maxDim = 840;
   let { width, height } = img;
   if (width > maxDim || height > maxDim) {
     const scale = Math.min(maxDim / width, maxDim / height);
@@ -93,7 +93,7 @@ export async function processQuestionImageFile(file: File): Promise<QuestionImag
     dataUrl =
       file.type === 'image/png' || file.type === 'image/webp'
         ? canvas.toDataURL('image/png')
-        : canvas.toDataURL('image/jpeg', 0.84);
+        : canvas.toDataURL('image/jpeg', 0.8);
   }
 
   // Smart auto-layout based on image shape
@@ -104,6 +104,20 @@ export async function processQuestionImageFile(file: File): Promise<QuestionImag
     size: isWide ? 'besar' : 'sedang',
     aspectRatio: Number(aspectRatio.toFixed(2)),
     caption: '',
+  };
+}
+
+export function extractDataUrlParts(dataUrl: string): {
+  mimeType: string;
+  base64: string;
+} {
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
+  if (!match) {
+    throw new Error('Format gambar tidak didukung.');
+  }
+  return {
+    mimeType: match[1].toLowerCase(),
+    base64: match[2],
   };
 }
 
