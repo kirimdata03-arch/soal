@@ -155,7 +155,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Top Bar Contract: exactly 3 zones separated by gap-8 */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 print-hidden">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single text element wordmark */}
           <a
             href="#top"
@@ -215,13 +215,13 @@ export default function App() {
       {/* Main Split Workbench */}
       <main
         id="top"
-        className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
+        className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Zone: Form */}
           <div
             ref={formRef}
-            className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 print-hidden"
+            className="lg:col-span-6 xl:col-span-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto print-hidden"
           >
             <SoalForm
               value={formInput}
@@ -234,7 +234,7 @@ export default function App() {
           </div>
 
           {/* Right Zone: Printable Document Workspace */}
-          <div ref={viewerRef} className="lg:col-span-7 xl:col-span-8 min-w-0">
+          <div ref={viewerRef} className="lg:col-span-6 xl:col-span-7 min-w-0">
             <DocumentViewer
               paket={currentPackage}
               activeTab={activeTab}
@@ -253,7 +253,7 @@ export default function App() {
 
       {/* Minimal quiet footer */}
       <footer className="border-t border-slate-200 bg-white print-hidden">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>
             RakitSoal SD · Perangkat asesmen Sekolah Dasar kelas 1–6 · Dibuat oleh{' '}
             <span className="font-medium text-slate-700">Kombel BISA Bentenna</span>

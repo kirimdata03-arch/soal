@@ -152,7 +152,7 @@ export function SoalForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 print-hidden"
+      className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 print-hidden"
     >
       <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
@@ -311,11 +311,11 @@ export function SoalForm({
           </label>
           <textarea
             id="tujuan-pembelajaran"
-            rows={3}
+            rows={4}
             value={value.tujuanPembelajaran}
             onChange={(e) => update('tujuanPembelajaran', e.target.value)}
             placeholder="Contoh: Peserta didik dapat membandingkan pecahan sederhana dan menentukan pecahan senilai melalui konteks sehari-hari."
-            className="w-full px-3 py-2.5 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
+            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
             required
           />
         </div>
@@ -330,11 +330,11 @@ export function SoalForm({
           </label>
           <textarea
             id="materi-pokok"
-            rows={2}
+            rows={3}
             value={value.materiPokok}
             onChange={(e) => update('materiPokok', e.target.value)}
             placeholder="Contoh: Pecahan senilai dan pembagian makanan di kantin sekolah."
-            className="w-full px-3 py-2.5 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
+            className="w-full min-h-[84px] px-3.5 py-3 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
             required
           />
         </div>
@@ -349,11 +349,11 @@ export function SoalForm({
           </label>
           <textarea
             id="indikator-ketercapaian"
-            rows={3}
+            rows={4}
             value={value.indikatorKetercapaian}
             onChange={(e) => update('indikatorKetercapaian', e.target.value)}
             placeholder="Contoh: Menentukan pecahan senilai, membandingkan dua pecahan dengan tanda >, <, atau =, dan menyelesaikan soal cerita."
-            className="w-full px-3 py-2.5 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
+            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
             required
           />
         </div>
