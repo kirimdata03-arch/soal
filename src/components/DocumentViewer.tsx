@@ -1,0 +1,1181 @@
+import { useEffect, useState } from 'react';
+import {
+  Check,
+  Copy,
+  Download,
+  FileText,
+  Pencil,
+  Printer,
+  RefreshCw,
+  X,
+} from 'lucide-react';
+import type {
+  ActiveDocumentTab,
+  GeneratedSoalPackage,
+  IsianSingkatItem,
+  PilihanGandaItem,
+  UraianItem,
+} from '../types/soal';
+
+const EMPTY_STATE_IMAGE =
+  '/src/assets/images/editorial_teacher_desk_1797773788722.jpg';
+
+const LOADING_MESSAGES = [
+  'Menyusun stimulus dan konteks bacaan yang sesuai jenjang kelas...',
+  'Merangkai butir soal pilihan ganda, isian singkat, dan uraian...',
+  'Memverifikasi ketepatan kunci jawaban serta menyusun kisi-kisi...',
+  'Menyempurnakan pembahasan dan rubrik penskoran siap cetak...',
+];
+
+interface DocumentViewerProps {
+  paket: GeneratedSoalPackage | null;
+  activeTab: ActiveDocumentTab;
+  onTabChange: (tab: ActiveDocumentTab) => void;
+  isLoading: boolean;
+  onRegenerate: () => void;
+  onCopyText: () => void;
+  onDownloadWord: () => void;
+  onPrint: () => void;
+  onUpdatePackage: (updated: GeneratedSoalPackage) => void;
+  copied: boolean;
+}
+
+type EditingTarget =
+  | { type: 'pg'; nomor: number }
+  | { type: 'isian'; nomor: number }
+  | { type: 'uraian'; nomor: number }
+  | null;
+
+export function DocumentViewer({
+  paket,
+  activeTab,
+  onTabChange,
+  isLoading,
+  onRegenerate,
+  onCopyText,
+  onDownloadWord,
+  onPrint,
+  onUpdatePackage,
+  copied,
+}: DocumentViewerProps) {
+  const [imageError, setImageError] = useState(false);
+  const [loadingIdx, setLoadingIdx] = useState(0);
+  const [editing, setEditing] = useState<EditingTarget>(null);
+  const [draftPertanyaan, setDraftPertanyaan] = useState('');
+  const [draftKunci, setDraftKunci] = useState('');
+  const [draftPembahasan, setDraftPembahasan] = useState('');
+  const [draftOpsi, setDraftOpsi] = useState<{ huruf: string; teks: string }[]>([]);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setLoadingIdx(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setLoadingIdx((prev) => (prev + 1) % LOADING_MESSAGES.length);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, [isLoading]);
+
+  useEffect(() => {
+    setEditing(null);
+  }, [paket?.id]);
+
+  const rebuildKisiAndTotal = (
+    pkg: GeneratedSoalPackage,
+    pg: PilihanGandaItem[],
+    isian: IsianSingkatItem[],
+    uraian: UraianItem[],
+  ): GeneratedSoalPackage => {
+    const kisiKisi = [
+      ...pg.map((q) => ({
+        noUrut: 0,
+        nomorSoal: q.nomor,
+        tujuanPembelajaran: pkg.input.tujuanPembelajaran,
+        materiPokok: pkg.input.materiPokok,
+        indikatorSoal: q.indikatorSoal,
+        bentukSoal: 'Pilihan Ganda',
+        levelKognitif: q.levelKognitif,
+        kunciRingkas: q.kunciJawaban,
+        bobotSkor: q.skor,
+      })),
+      ...isian.map((q) => ({
+        noUrut: 0,
+        nomorSoal: q.nomor,
+        tujuanPembelajaran: pkg.input.tujuanPembelajaran,
+        materiPokok: pkg.input.materiPokok,
+        indikatorSoal: q.indikatorSoal,
+        bentukSoal: 'Isian Singkat & Melengkapi',
+        levelKognitif: q.levelKognitif,
+        kunciRingkas: q.kunciJawaban,
+        bobotSkor: q.skor,
+      })),
+      ...uraian.map((q) => ({
+        noUrut: 0,
+        nomorSoal: q.nomor,
+        tujuanPembelajaran: pkg.input.tujuanPembelajaran,
+        materiPokok: pkg.input.materiPokok,
+        indikatorSoal: q.indikatorSoal,
+        bentukSoal: 'Uraian',
+        levelKognitif: q.levelKognitif,
+        kunciRingkas: 'Lihat rubrik uraian',
+        bobotSkor: q.skorMaksimal,
+      })),
+    ].map((row, idx) => ({ ...row, noUrut: idx + 1 }));
+
+    const totalSkor = kisiKisi.reduce((acc, r) => acc + r.bobotSkor, 0);
+    return {
+      ...pkg,
+      pilihanGanda: pg,
+      isianSingkat: isian,
+      uraian,
+      kisiKisi,
+      totalSkor,
+    };
+  };
+
+  const startEditPG = (q: PilihanGandaItem) => {
+    setEditing({ type: 'pg', nomor: q.nomor });
+    setDraftPertanyaan(q.pertanyaan);
+    setDraftKunci(q.kunciJawaban);
+    setDraftPembahasan(q.pembahasan);
+    setDraftOpsi(q.opsi.map((o) => ({ ...o })));
+  };
+
+  const startEditIsian = (q: IsianSingkatItem) => {
+    setEditing({ type: 'isian', nomor: q.nomor });
+    setDraftPertanyaan(q.pertanyaan);
+    setDraftKunci(q.kunciJawaban);
+    setDraftPembahasan(q.pembahasan);
+    setDraftOpsi([]);
+  };
+
+  const startEditUraian = (q: UraianItem) => {
+    setEditing({ type: 'uraian', nomor: q.nomor });
+    setDraftPertanyaan(q.pertanyaan);
+    setDraftKunci(q.kunciJawaban);
+    setDraftPembahasan(q.pembahasan);
+    setDraftOpsi([]);
+  };
+
+  const saveEdit = () => {
+    if (!paket || !editing) return;
+    if (editing.type === 'pg') {
+      const nextPG = paket.pilihanGanda.map((q) =>
+        q.nomor === editing.nomor
+          ? {
+              ...q,
+              pertanyaan: draftPertanyaan.trim() || q.pertanyaan,
+              opsi: draftOpsi.map((o) => ({
+                huruf: o.huruf,
+                teks: o.teks.trim() || o.teks,
+              })),
+              kunciJawaban: draftKunci.trim().toUpperCase().slice(0, 1) || q.kunciJawaban,
+              pembahasan: draftPembahasan.trim() || q.pembahasan,
+            }
+          : q,
+      );
+      onUpdatePackage(rebuildKisiAndTotal(paket, nextPG, paket.isianSingkat, paket.uraian));
+    } else if (editing.type === 'isian') {
+      const nextIsian = paket.isianSingkat.map((q) =>
+        q.nomor === editing.nomor
+          ? {
+              ...q,
+              pertanyaan: draftPertanyaan.trim() || q.pertanyaan,
+              kunciJawaban: draftKunci.trim() || q.kunciJawaban,
+              pembahasan: draftPembahasan.trim() || q.pembahasan,
+            }
+          : q,
+      );
+      onUpdatePackage(rebuildKisiAndTotal(paket, paket.pilihanGanda, nextIsian, paket.uraian));
+    } else if (editing.type === 'uraian') {
+      const nextUraian = paket.uraian.map((q) =>
+        q.nomor === editing.nomor
+          ? {
+              ...q,
+              pertanyaan: draftPertanyaan.trim() || q.pertanyaan,
+              kunciJawaban: draftKunci.trim() || q.kunciJawaban,
+              pembahasan: draftPembahasan.trim() || q.pembahasan,
+            }
+          : q,
+      );
+      onUpdatePackage(rebuildKisiAndTotal(paket, paket.pilihanGanda, paket.isianSingkat, nextUraian));
+    }
+    setEditing(null);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-12 min-h-[540px] flex flex-col justify-center items-center text-center">
+        <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-teal-700 animate-spin mb-6" />
+        <h2 className="text-lg font-semibold text-slate-900">
+          Sedang menyusun paket soal lengkap
+        </h2>
+        <p className="text-sm text-slate-600 mt-2 max-w-md leading-relaxed">
+          {LOADING_MESSAGES[loadingIdx]}
+        </p>
+
+        {/* Subtle editorial paper skeleton */}
+        <div className="w-full max-w-lg mt-10 space-y-3 text-left opacity-70" aria-hidden="true">
+          <div className="h-3.5 bg-slate-100 rounded w-1/3 mx-auto" />
+          <div className="h-2.5 bg-slate-100 rounded w-2/3 mx-auto" />
+          <div className="h-px bg-slate-200 my-4" />
+          <div className="h-20 bg-slate-50 border border-slate-100 rounded-lg" />
+          <div className="h-3 bg-slate-100 rounded w-11/12" />
+          <div className="h-3 bg-slate-100 rounded w-3/4" />
+          <div className="h-3 bg-slate-100 rounded w-5/6" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!paket) {
+    return (
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden print-hidden">
+        <div className="relative h-64 sm:h-72 bg-slate-100 overflow-hidden">
+          {!imageError ? (
+            <img
+              src={EMPTY_STATE_IMAGE}
+              alt="Meja guru SD dengan lembar kertas ujian rapi, pensil kayu, penggaris, dan pembatas buku"
+              referrerPolicy="no-referrer"
+              onError={() => setImageError(true)}
+              className="w-full h-full object-cover object-center"
+            />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-slate-100 via-teal-50/50 to-slate-200 flex items-center justify-center">
+              <FileText className="h-12 w-12 text-teal-700/40" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/75 to-transparent flex items-center">
+            <div className="max-w-md px-6 sm:px-8">
+              <p className="text-xs font-medium text-teal-800 mb-2">
+                Kurikulum Merdeka · SD Kelas 1–6
+              </p>
+              <h2
+                className="text-2xl sm:text-[26px] font-semibold leading-tight text-slate-900"
+                style={{ textWrap: 'balance' }}
+              >
+                Naskah soal, kisi-kisi, dan pembahasan siap cetak dalam satu klik.
+              </h2>
+              <p className="text-sm text-slate-600 mt-3 leading-relaxed">
+                Lengkapi tujuan pembelajaran, materi pokok, dan indikator di panel kiri atau pilih salah satu contoh cepat untuk langsung melihat hasilnya.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-200">
+          <div>
+            <p className="text-xs font-mono tabular-nums text-slate-400 mb-1.5">01</p>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Stimulus &amp; Naskah Soal
+            </h3>
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Bacaan kontekstual atau tabel data, Pilihan Ganda (3 opsi kelas 1–2, 4 opsi kelas 3–6), Isian Singkat &amp; Melengkapi, dan Uraian.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-mono tabular-nums text-slate-400 mb-1.5">02</p>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Kisi-Kisi Terstruktur
+            </h3>
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Pemetaan otomatis setiap nomor soal ke indikator soal operasional, level kognitif C1–C6, kunci ringkas, dan bobot skor.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-mono tabular-nums text-slate-400 mb-1.5">03</p>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Kunci, Rubrik &amp; Ekspor
+            </h3>
+            <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+              Dilengkapi pembahasan jelas, pedoman penskoran uraian, penyuntingan butir langsung, unduhan Word (.doc), dan cetak A4.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const showNaskah = activeTab === 'naskah' || activeTab === 'lengkap';
+  const showKisi = activeTab === 'kisi-kisi' || activeTab === 'lengkap';
+  const showKunci = activeTab === 'kunci' || activeTab === 'lengkap';
+  const totalButir =
+    paket.pilihanGanda.length +
+    paket.isianSingkat.length +
+    paket.uraian.length;
+
+  return (
+    <div className="space-y-4">
+      {/* Toolbar (hidden on print) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3 print-hidden">
+        <div
+          className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto"
+          role="tablist"
+          aria-label="Bagian Dokumen"
+        >
+          {(
+            [
+              { id: 'naskah', label: 'Naskah Soal' },
+              { id: 'kisi-kisi', label: 'Kisi-Kisi' },
+              { id: 'kunci', label: 'Kunci & Pembahasan' },
+              { id: 'lengkap', label: 'Paket Lengkap' },
+            ] as { id: ActiveDocumentTab; label: string }[]
+          ).map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onTabChange(tab.id)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-white text-teal-800 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onCopyText}
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-teal-700" />
+                Tersalin
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                Salin
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onDownloadWord}
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Word (.doc)
+          </button>
+          <button
+            type="button"
+            onClick={onRegenerate}
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Buat Ulang
+          </button>
+          <button
+            type="button"
+            onClick={onPrint}
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            Cetak / PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Ringkasan teks biasa tanpa pill */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-slate-500 print-hidden">
+        <span className="font-medium text-slate-700">{paket.input.mataPelajaran}</span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Kelas {paket.input.kelas} ({paket.faseKurikulum})
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          Semester {paket.input.semester} ({paket.input.semester === 1 ? 'Ganjil' : 'Genap'})
+        </span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">{totalButir} butir soal</span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">Skor maks {paket.totalSkor}</span>
+      </div>
+
+      {/* Lembar Kertas Dokumen Siap Cetak */}
+      <article className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 print-surface font-serif text-slate-900">
+        {/* BAGIAN 1: NASKAH SOAL */}
+        {showNaskah && (
+          <section>
+            {/* KOP Naskah */}
+            <header className="text-center pb-4 border-b-2 border-slate-900">
+              {paket.input.namaSekolah && (
+                <p className="font-sans text-sm font-bold tracking-wide text-slate-800">
+                  {paket.input.namaSekolah}
+                </p>
+              )}
+              <h2 className="font-sans text-lg sm:text-xl font-bold tracking-tight text-slate-900 mt-0.5">
+                {paket.judulAsesmen}
+              </h2>
+              <p className="font-sans text-xs text-slate-600 mt-1">
+                Tahun Ajaran {paket.input.tahunAjaran} · Alokasi Waktu: {paket.input.alokasiWaktu}
+              </p>
+            </header>
+
+            {/* Identitas Siswa */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 py-4 border-b border-slate-300 font-sans text-xs sm:text-[13px]">
+              <div className="flex items-baseline gap-2">
+                <span className="font-semibold w-28 shrink-0">Mata Pelajaran</span>
+                <span>: {paket.input.mataPelajaran}</span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-semibold w-24 shrink-0">Nama Siswa</span>
+                <span className="flex-1 border-b border-dotted border-slate-500">
+                  &nbsp;
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-semibold w-28 shrink-0">Kelas / Semester</span>
+                <span>
+                  : {paket.input.kelas} ({paket.faseKurikulum}) / {paket.input.semester}
+                </span>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <span className="font-semibold w-24 shrink-0">No. Absen / Nilai</span>
+                <span className="flex-1 border-b border-dotted border-slate-500">
+                  &nbsp;
+                </span>
+              </div>
+            </div>
+
+            {/* Petunjuk Umum */}
+            <div className="mt-5 pb-4 border-b border-slate-200 font-sans">
+              <p className="text-xs font-semibold text-slate-900 mb-1.5">
+                Petunjuk Umum:
+              </p>
+              <ol className="list-decimal list-inside space-y-1 text-xs text-slate-700 leading-relaxed">
+                {paket.petunjukUmum.map((p, idx) => (
+                  <li key={idx}>{p}</li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Stimulus */}
+            {paket.stimulus.length > 0 && (
+              <div className="mt-6 space-y-4">
+                {paket.stimulus.map((stim, idx) => (
+                  <div
+                    key={stim.id}
+                    className="p-4 sm:p-5 bg-slate-50 border border-slate-300 rounded-lg print-avoid-break"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 mb-3 border-b border-slate-200 font-sans">
+                      <h3 className="text-sm font-bold text-slate-900">
+                        Stimulus {idx + 1} ({stim.id}): {stim.judul}
+                      </h3>
+                      <span className="text-xs text-slate-500">{stim.jenis}</span>
+                    </div>
+                    <p className="text-[15px] leading-relaxed text-slate-800 whitespace-pre-line max-w-[72ch]">
+                      {stim.isi}
+                    </p>
+                    {stim.tabelData && stim.tabelData.headers.length > 0 && (
+                      <div className="mt-4 overflow-x-auto">
+                        <table className="w-full border border-slate-400 font-sans text-xs sm:text-sm">
+                          <thead>
+                            <tr className="bg-slate-200/70">
+                              {stim.tabelData.headers.map((h, i) => (
+                                <th
+                                  key={i}
+                                  className="border border-slate-400 px-3 py-2 text-left font-semibold text-slate-900"
+                                >
+                                  {h}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {stim.tabelData.rows.map((row, rIdx) => (
+                              <tr key={rIdx} className="bg-white">
+                                {row.map((cell, cIdx) => (
+                                  <td
+                                    key={cIdx}
+                                    className="border border-slate-400 px-3 py-1.5 text-slate-800 tabular-nums"
+                                  >
+                                    {cell}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    {stim.catatanSumber && (
+                      <p className="mt-3 font-sans text-[11px] italic text-slate-500">
+                        {stim.catatanSumber}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* I. Pilihan Ganda */}
+            {paket.pilihanGanda.length > 0 && (
+              <div className="mt-7">
+                <h3 className="font-sans text-sm font-bold text-slate-900 pb-1.5 border-b border-slate-300 mb-4">
+                  I. Pilihan Ganda
+                </h3>
+                <p className="font-sans text-xs text-slate-600 mb-4">
+                  Berilah tanda silang (X) pada huruf jawaban yang paling benar!
+                </p>
+                <div className="space-y-5">
+                  {paket.pilihanGanda.map((q) => {
+                    const isEditingThis =
+                      editing?.type === 'pg' && editing.nomor === q.nomor;
+                    return (
+                      <div key={q.nomor} className="print-avoid-break group">
+                        {isEditingThis ? (
+                          <div className="font-sans p-4 bg-slate-50 border border-teal-300 rounded-lg space-y-3 print-hidden">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold text-teal-800">
+                                Sunting Soal No. {q.nomor}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEditing(null)}
+                                className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                                aria-label="Batal sunting"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                            <textarea
+                              rows={2}
+                              value={draftPertanyaan}
+                              onChange={(e) => setDraftPertanyaan(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                            />
+                            <div className="space-y-2">
+                              {draftOpsi.map((opt, idx) => (
+                                <div key={opt.huruf} className="flex items-center gap-2">
+                                  <span className="text-xs font-semibold w-5">
+                                    {opt.huruf}.
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={opt.teks}
+                                    onChange={(e) => {
+                                      const copy = [...draftOpsi];
+                                      copy[idx] = { ...copy[idx], teks: e.target.value };
+                                      setDraftOpsi(copy);
+                                    }}
+                                    className="flex-1 h-8 px-2.5 text-xs border border-slate-300 rounded bg-white"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                              <div>
+                                <label className="block text-[11px] text-slate-600 mb-1">
+                                  Kunci
+                                </label>
+                                <select
+                                  value={draftKunci}
+                                  onChange={(e) => setDraftKunci(e.target.value)}
+                                  className="w-full h-8 px-2 text-xs border border-slate-300 rounded bg-white"
+                                >
+                                  {draftOpsi.map((opt) => (
+                                    <option key={opt.huruf} value={opt.huruf}>
+                                      {opt.huruf}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              <div className="sm:col-span-3">
+                                <label className="block text-[11px] text-slate-600 mb-1">
+                                  Pembahasan
+                                </label>
+                                <input
+                                  type="text"
+                                  value={draftPembahasan}
+                                  onChange={(e) => setDraftPembahasan(e.target.value)}
+                                  className="w-full h-8 px-2.5 text-xs border border-slate-300 rounded bg-white"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setEditing(null)}
+                                className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-md cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                onClick={saveEdit}
+                                className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md cursor-pointer"
+                              >
+                                Simpan Perubahan
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-start gap-3">
+                            <span className="font-mono font-semibold text-sm tabular-nums text-slate-900 w-6 shrink-0 pt-0.5">
+                              {q.nomor}.
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="text-[15px] leading-relaxed text-slate-900">
+                                  {q.stimulusId && (
+                                    <span className="font-sans text-xs italic text-slate-500 mr-1.5">
+                                      (Perhatikan {q.stimulusId})
+                                    </span>
+                                  )}
+                                  {q.pertanyaan}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => startEditPG(q)}
+                                  className="print-hidden opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                  title="Sunting soal"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                  Sunting
+                                </button>
+                              </div>
+                              <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[14.5px] text-slate-800">
+                                {q.opsi.map((opt) => (
+                                  <li key={opt.huruf} className="flex items-baseline gap-2">
+                                    <span className="font-sans text-xs font-semibold text-slate-700 w-4 shrink-0">
+                                      {opt.huruf}.
+                                    </span>
+                                    <span>{opt.teks}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* II. Isian Singkat & Melengkapi */}
+            {paket.isianSingkat.length > 0 && (
+              <div className="mt-8">
+                <h3 className="font-sans text-sm font-bold text-slate-900 pb-1.5 border-b border-slate-300 mb-4">
+                  II. Isian Singkat &amp; Melengkapi
+                </h3>
+                <p className="font-sans text-xs text-slate-600 mb-4">
+                  Lengkapilah titik-titik di bawah ini dengan jawaban yang singkat dan tepat!
+                </p>
+                <div className="space-y-4">
+                  {paket.isianSingkat.map((q) => {
+                    const isEditingThis =
+                      editing?.type === 'isian' && editing.nomor === q.nomor;
+                    return (
+                      <div key={q.nomor} className="print-avoid-break group">
+                        {isEditingThis ? (
+                          <div className="font-sans p-4 bg-slate-50 border border-teal-300 rounded-lg space-y-3 print-hidden">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold text-teal-800">
+                                Sunting Isian No. {q.nomor}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEditing(null)}
+                                className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                            <textarea
+                              rows={2}
+                              value={draftPertanyaan}
+                              onChange={(e) => setDraftPertanyaan(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                            />
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[11px] text-slate-600 mb-1">
+                                  Kunci Jawaban
+                                </label>
+                                <input
+                                  type="text"
+                                  value={draftKunci}
+                                  onChange={(e) => setDraftKunci(e.target.value)}
+                                  className="w-full h-8 px-2.5 text-xs border border-slate-300 rounded bg-white"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-slate-600 mb-1">
+                                  Pembahasan
+                                </label>
+                                <input
+                                  type="text"
+                                  value={draftPembahasan}
+                                  onChange={(e) => setDraftPembahasan(e.target.value)}
+                                  className="w-full h-8 px-2.5 text-xs border border-slate-300 rounded bg-white"
+                                />
+                              </div>
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setEditing(null)}
+                                className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-md cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                onClick={saveEdit}
+                                className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md cursor-pointer"
+                              >
+                                Simpan Perubahan
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-start gap-3">
+                            <span className="font-mono font-semibold text-sm tabular-nums text-slate-900 w-6 shrink-0 pt-0.5">
+                              {q.nomor}.
+                            </span>
+                            <div className="flex-1 flex items-start justify-between gap-2">
+                              <p className="text-[15px] leading-relaxed text-slate-900">
+                                {q.stimulusId && (
+                                  <span className="font-sans text-xs italic text-slate-500 mr-1.5">
+                                    (Perhatikan {q.stimulusId})
+                                  </span>
+                                )}
+                                {q.pertanyaan}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => startEditIsian(q)}
+                                className="print-hidden opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                title="Sunting soal"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                Sunting
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* III. Uraian */}
+            {paket.uraian.length > 0 && (
+              <div className="mt-8">
+                <h3 className="font-sans text-sm font-bold text-slate-900 pb-1.5 border-b border-slate-300 mb-4">
+                  III. Uraian
+                </h3>
+                <p className="font-sans text-xs text-slate-600 mb-4">
+                  Jawablah pertanyaan berikut dengan jelas, lengkap, dan disertai alasan atau langkah penyelesaian!
+                </p>
+                <div className="space-y-6">
+                  {paket.uraian.map((q) => {
+                    const isEditingThis =
+                      editing?.type === 'uraian' && editing.nomor === q.nomor;
+                    return (
+                      <div key={q.nomor} className="print-avoid-break group">
+                        {isEditingThis ? (
+                          <div className="font-sans p-4 bg-slate-50 border border-teal-300 rounded-lg space-y-3 print-hidden">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-semibold text-teal-800">
+                                Sunting Uraian No. {q.nomor}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => setEditing(null)}
+                                className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                            <textarea
+                              rows={2}
+                              value={draftPertanyaan}
+                              onChange={(e) => setDraftPertanyaan(e.target.value)}
+                              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"
+                            />
+                            <div>
+                              <label className="block text-[11px] text-slate-600 mb-1">
+                                Contoh Jawaban
+                              </label>
+                              <textarea
+                                rows={2}
+                                value={draftKunci}
+                                onChange={(e) => setDraftKunci(e.target.value)}
+                                className="w-full px-3 py-2 text-xs border border-slate-300 rounded bg-white"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] text-slate-600 mb-1">
+                                Pembahasan
+                              </label>
+                              <textarea
+                                rows={2}
+                                value={draftPembahasan}
+                                onChange={(e) => setDraftPembahasan(e.target.value)}
+                                className="w-full px-3 py-2 text-xs border border-slate-300 rounded bg-white"
+                              />
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setEditing(null)}
+                                className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200 rounded-md cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                              <button
+                                type="button"
+                                onClick={saveEdit}
+                                className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md cursor-pointer"
+                              >
+                                Simpan Perubahan
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-start gap-3">
+                            <span className="font-mono font-semibold text-sm tabular-nums text-slate-900 w-6 shrink-0 pt-0.5">
+                              {q.nomor}.
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="text-[15px] leading-relaxed text-slate-900">
+                                  {q.stimulusId && (
+                                    <span className="font-sans text-xs italic text-slate-500 mr-1.5">
+                                      (Perhatikan {q.stimulusId})
+                                    </span>
+                                  )}
+                                  {q.pertanyaan}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => startEditUraian(q)}
+                                  className="print-hidden opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                  title="Sunting soal"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                  Sunting
+                                </button>
+                              </div>
+                              <div className="mt-4 space-y-5" aria-hidden="true">
+                                <div className="border-b border-dotted border-slate-400 h-2" />
+                                <div className="border-b border-dotted border-slate-400 h-2" />
+                                <div className="border-b border-dotted border-slate-400 h-2" />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* BAGIAN 2: KISI-KISI SOAL */}
+        {showKisi && (
+          <section
+            className={`font-sans ${showNaskah ? 'mt-12 pt-8 border-t-2 border-slate-200 print-page-break print:mt-0 print:pt-0 print:border-t-0' : ''}`}
+          >
+            <header className="pb-4 border-b-2 border-slate-900 mb-4">
+              <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                Kisi-Kisi Penulisan Soal
+              </h2>
+              <p className="text-xs text-slate-600 mt-1">
+                {paket.input.mataPelajaran} · Kelas {paket.input.kelas} ({paket.faseKurikulum}) · Semester {paket.input.semester} · {paket.input.tahunAjaran}
+              </p>
+            </header>
+
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-slate-50 border border-slate-200 rounded-lg p-4 mb-5">
+              <div>
+                <dt className="font-semibold text-slate-900">Tujuan Pembelajaran (TP)</dt>
+                <dd className="text-slate-700 mt-0.5 leading-relaxed">
+                  {paket.input.tujuanPembelajaran}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-slate-900">Materi Pokok / Konteks</dt>
+                <dd className="text-slate-700 mt-0.5 leading-relaxed">
+                  {paket.input.materiPokok}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="overflow-x-auto">
+              <table className="w-full border border-slate-300 text-xs">
+                <thead>
+                  <tr className="bg-slate-100 text-slate-900">
+                    <th className="border border-slate-300 px-2.5 py-2 text-center font-semibold w-10">
+                      No
+                    </th>
+                    <th className="border border-slate-300 px-3 py-2 text-left font-semibold w-32">
+                      Bentuk Soal
+                    </th>
+                    <th className="border border-slate-300 px-3 py-2 text-left font-semibold">
+                      Indikator Soal
+                    </th>
+                    <th className="border border-slate-300 px-2.5 py-2 text-center font-semibold w-28">
+                      Level Kognitif
+                    </th>
+                    <th className="border border-slate-300 px-2.5 py-2 text-center font-semibold w-16">
+                      No. Soal
+                    </th>
+                    <th className="border border-slate-300 px-2.5 py-2 text-left font-semibold w-28">
+                      Kunci / Skor
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paket.kisiKisi.map((row) => (
+                    <tr key={row.nomorSoal} className="hover:bg-slate-50/70">
+                      <td className="border border-slate-300 px-2.5 py-2 text-center tabular-nums font-mono text-slate-600">
+                        {row.noUrut}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 text-slate-800">
+                        {row.bentukSoal}
+                      </td>
+                      <td className="border border-slate-300 px-3 py-2 text-slate-700 leading-relaxed">
+                        {row.indikatorSoal}
+                      </td>
+                      <td className="border border-slate-300 px-2.5 py-2 text-center text-slate-800">
+                        {row.levelKognitif}
+                      </td>
+                      <td className="border border-slate-300 px-2.5 py-2 text-center tabular-nums font-mono font-semibold text-slate-900">
+                        {row.nomorSoal}
+                      </td>
+                      <td className="border border-slate-300 px-2.5 py-2 text-slate-700">
+                        <span className="font-medium text-slate-900">{row.kunciRingkas}</span>
+                        <span className="text-slate-500 tabular-nums"> ({row.bobotSkor} poin)</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="bg-slate-50 font-semibold text-slate-900">
+                    <td
+                      colSpan={5}
+                      className="border border-slate-300 px-3 py-2 text-right"
+                    >
+                      Total Skor Maksimal
+                    </td>
+                    <td className="border border-slate-300 px-2.5 py-2 tabular-nums font-mono">
+                      {paket.totalSkor} poin
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p className="text-[11px] text-slate-500 mt-3">
+              Rumus nilai akhir: Nilai = (Skor Perolehan ÷ {paket.totalSkor}) × 100.
+            </p>
+          </section>
+        )}
+
+        {/* BAGIAN 3: KUNCI JAWABAN & PEMBAHASAN */}
+        {showKunci && (
+          <section
+            className={`font-sans ${showNaskah || showKisi ? 'mt-12 pt-8 border-t-2 border-slate-200 print-page-break print:mt-0 print:pt-0 print:border-t-0' : ''}`}
+          >
+            <header className="pb-4 border-b-2 border-slate-900 mb-5">
+              <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                Kunci Jawaban, Rubrik &amp; Pembahasan
+              </h2>
+              <p className="text-xs text-slate-600 mt-1">
+                Pegangan guru untuk koreksi cepat dan tindak lanjut pembelajaran · {paket.input.mataPelajaran} Kelas {paket.input.kelas}
+              </p>
+            </header>
+
+            {/* Rekap Kunci Cepat PG */}
+            {paket.pilihanGanda.length > 0 && (
+              <div className="mb-6 print-avoid-break">
+                <h3 className="text-xs font-bold text-slate-900 mb-2">
+                  Rekap Cepat Kunci Pilihan Ganda
+                </h3>
+                <div className="grid grid-cols-5 sm:grid-cols-10 border-t border-l border-slate-300 text-xs">
+                  {paket.pilihanGanda.map((q) => (
+                    <div
+                      key={q.nomor}
+                      className="border-r border-b border-slate-300 py-1.5 px-2 text-center bg-slate-50/70"
+                    >
+                      <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                        {q.nomor}.{' '}
+                      </span>
+                      <span className="font-bold text-teal-800">
+                        {q.kunciJawaban}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Pembahasan PG */}
+            {paket.pilihanGanda.length > 0 && (
+              <div className="mb-7">
+                <h3 className="text-sm font-bold text-slate-900 pb-1.5 border-b border-slate-300 mb-3">
+                  Pembahasan I. Pilihan Ganda
+                </h3>
+                <div className="divide-y divide-slate-200">
+                  {paket.pilihanGanda.map((q) => (
+                    <div key={q.nomor} className="py-3 print-avoid-break">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                        <p className="font-semibold text-slate-900">
+                          <span className="font-mono tabular-nums mr-1.5">
+                            No. {q.nomor}
+                          </span>
+                          · Kunci: <span className="text-teal-800">{q.kunciJawaban}</span>
+                        </p>
+                        <span className="text-[11px] text-slate-500 tabular-nums">
+                          {q.levelKognitif} · {q.skor} poin
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                        {q.pembahasan}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Pembahasan Isian */}
+            {paket.isianSingkat.length > 0 && (
+              <div className="mb-7">
+                <h3 className="text-sm font-bold text-slate-900 pb-1.5 border-b border-slate-300 mb-3">
+                  Kunci &amp; Pembahasan II. Isian Singkat &amp; Melengkapi
+                </h3>
+                <div className="divide-y divide-slate-200">
+                  {paket.isianSingkat.map((q) => (
+                    <div key={q.nomor} className="py-3 print-avoid-break">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+                        <p className="font-semibold text-slate-900">
+                          <span className="font-mono tabular-nums mr-1.5">
+                            No. {q.nomor}
+                          </span>
+                          · Kunci: <span className="text-teal-800">{q.kunciJawaban}</span>
+                        </p>
+                        <span className="text-[11px] text-slate-500 tabular-nums">
+                          {q.levelKognitif} · {q.skor} poin
+                        </span>
+                      </div>
+                      {q.alternatifJawaban && (
+                        <p className="text-[11px] italic text-slate-500 mt-0.5">
+                          Alternatif jawaban yang diterima: {q.alternatifJawaban}
+                        </p>
+                      )}
+                      <p className="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                        {q.pembahasan}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Rubrik & Pembahasan Uraian */}
+            {paket.uraian.length > 0 && (
+              <div className="mb-6">
+                <h3 className="text-sm font-bold text-slate-900 pb-1.5 border-b border-slate-300 mb-3">
+                  Pedoman Penskoran &amp; Pembahasan III. Uraian
+                </h3>
+                <div className="space-y-5">
+                  {paket.uraian.map((q) => (
+                    <div
+                      key={q.nomor}
+                      className="p-4 bg-slate-50 border border-slate-200 rounded-lg print-avoid-break"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs pb-2 border-b border-slate-200">
+                        <span className="font-bold text-slate-900 font-mono tabular-nums">
+                          No. {q.nomor} (Uraian)
+                        </span>
+                        <span className="text-[11px] text-slate-600 tabular-nums">
+                          {q.levelKognitif} · Skor Maksimal {q.skorMaksimal} poin
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-800 mt-2.5 leading-relaxed">
+                        <strong className="font-semibold">Contoh Jawaban:</strong>{' '}
+                        {q.kunciJawaban}
+                      </p>
+                      <div className="mt-3 overflow-x-auto">
+                        <table className="w-full border border-slate-300 text-xs bg-white">
+                          <thead>
+                            <tr className="bg-slate-100">
+                              <th className="border border-slate-300 px-2.5 py-1.5 text-left font-semibold text-slate-800">
+                                Kriteria Penskoran
+                              </th>
+                              <th className="border border-slate-300 px-2.5 py-1.5 text-center font-semibold text-slate-800 w-20">
+                                Skor
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {q.rubrikPenskoran.map((r, rIdx) => (
+                              <tr key={rIdx}>
+                                <td className="border border-slate-300 px-2.5 py-1.5 text-slate-700">
+                                  {r.kriteria}
+                                </td>
+                                <td className="border border-slate-300 px-2.5 py-1.5 text-center font-mono tabular-nums font-medium text-slate-900">
+                                  {r.skor}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                      <p className="text-xs text-slate-700 mt-3 leading-relaxed">
+                        <strong className="font-semibold">Pembahasan:</strong>{' '}
+                        {q.pembahasan}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Catatan Guru & Tanda Tangan */}
+            {paket.catatanGuru && (
+              <div className="p-4 border border-slate-200 rounded-lg bg-slate-50/70 text-xs text-slate-700 leading-relaxed print-avoid-break">
+                <strong className="font-semibold text-slate-900">
+                  Catatan Pelaksanaan Guru:
+                </strong>{' '}
+                {paket.catatanGuru}
+              </div>
+            )}
+
+            {(paket.input.namaGuru || paket.input.namaSekolah) && (
+              <div className="mt-10 flex justify-end print-avoid-break">
+                <div className="w-60 text-center text-xs text-slate-800">
+                  <p>Guru Kelas / Penyusun,</p>
+                  <div className="h-16" />
+                  <p className="font-semibold underline">
+                    {paket.input.namaGuru || '__________________________'}
+                  </p>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+      </article>
+    </div>
+  );
+}

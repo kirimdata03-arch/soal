@@ -1,0 +1,6 @@
+{
+  "name": "RakitSoal SD",
+  "description": "Aplikasi pembuat soal SD kelas 1–6 otomatis dengan stimulus, pilihan ganda, isian singkat, uraian, kisi-kisi, kunci jawaban, dan pembahasan siap cetak.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

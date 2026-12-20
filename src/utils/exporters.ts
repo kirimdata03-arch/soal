@@ -1,0 +1,338 @@
+import type { GeneratedSoalPackage } from '../types/soal';
+
+const HISTORY_STORAGE_KEY = 'rakitsoal_sd_history_v1';
+const MAX_HISTORY_ITEMS = 25;
+
+export function escapeHtml(value: string): string {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function formatPackageAsText(pkg: GeneratedSoalPackage): string {
+  const lines: string[] = [];
+  const { input } = pkg;
+
+  if (input.namaSekolah) {
+    lines.push(input.namaSekolah.toUpperCase());
+  }
+  lines.push(pkg.judulAsesmen.toUpperCase());
+  lines.push(
+    `Mata Pelajaran: ${input.mataPelajaran} | Kelas/Fase: ${input.kelas} (${pkg.faseKurikulum}) | Semester: ${input.semester} (${input.semester === 1 ? 'Ganjil' : 'Genap'})`,
+  );
+  lines.push(`Alokasi Waktu: ${input.alokasiWaktu} | Tahun Ajaran: ${input.tahunAjaran}`);
+  lines.push('');
+  lines.push('Nama: ________________________   Kelas: ______   No. Absen: ______');
+  lines.push('');
+  lines.push('PETUNJUK UMUM:');
+  pkg.petunjukUmum.forEach((p, idx) => {
+    lines.push(`${idx + 1}. ${p}`);
+  });
+
+  if (pkg.stimulus.length > 0) {
+    lines.push('');
+    lines.push('=== STIMULUS / BACAAN ===');
+    pkg.stimulus.forEach((s, idx) => {
+      lines.push(`[${s.id}] Stimulus ${idx + 1}: ${s.judul} (${s.jenis})`);
+      lines.push(s.isi);
+      if (s.tabelData && s.tabelData.headers.length > 0) {
+        lines.push(s.tabelData.headers.join(' | '));
+        s.tabelData.rows.forEach((r) => lines.push(r.join(' | ')));
+      }
+      lines.push('');
+    });
+  }
+
+  if (pkg.pilihanGanda.length > 0) {
+    lines.push('');
+    lines.push('=== I. PILIHAN GANDA ===');
+    pkg.pilihanGanda.forEach((q) => {
+      const ref = q.stimulusId ? ` (Perhatikan ${q.stimulusId})` : '';
+      lines.push(`${q.nomor}.${ref} ${q.pertanyaan}`);
+      q.opsi.forEach((opt) => {
+        lines.push(`   ${opt.huruf}. ${opt.teks}`);
+      });
+      lines.push('');
+    });
+  }
+
+  if (pkg.isianSingkat.length > 0) {
+    lines.push('');
+    lines.push('=== II. ISIAN SINGKAT & MELENGKAPI ===');
+    pkg.isianSingkat.forEach((q) => {
+      const ref = q.stimulusId ? ` (Perhatikan ${q.stimulusId})` : '';
+      lines.push(`${q.nomor}.${ref} ${q.pertanyaan}`);
+      lines.push('');
+    });
+  }
+
+  if (pkg.uraian.length > 0) {
+    lines.push('');
+    lines.push('=== III. URAIAN ===');
+    pkg.uraian.forEach((q) => {
+      const ref = q.stimulusId ? ` (Perhatikan ${q.stimulusId})` : '';
+      lines.push(`${q.nomor}.${ref} ${q.pertanyaan}`);
+      lines.push('   Jawab: ________________________________________________');
+      lines.push('');
+    });
+  }
+
+  lines.push('');
+  lines.push('=== KISI-KISI SOAL ===');
+  pkg.kisiKisi.forEach((row) => {
+    lines.push(
+      `No. ${row.nomorSoal} | ${row.bentukSoal} | ${row.levelKognitif} | Indikator: ${row.indikatorSoal} | Kunci: ${row.kunciRingkas} | Skor: ${row.bobotSkor}`,
+    );
+  });
+  lines.push(`Total Skor Maksimal: ${pkg.totalSkor}`);
+
+  lines.push('');
+  lines.push('=== KUNCI JAWABAN & PEMBAHASAN ===');
+  pkg.pilihanGanda.forEach((q) => {
+    lines.push(`No. ${q.nomor} (PG) — Kunci: ${q.kunciJawaban} (Skor ${q.skor})`);
+    lines.push(`Pembahasan: ${q.pembahasan}`);
+    lines.push('');
+  });
+  pkg.isianSingkat.forEach((q) => {
+    const alt = q.alternatifJawaban ? ` (Alternatif diterima: ${q.alternatifJawaban})` : '';
+    lines.push(`No. ${q.nomor} (Isian) — Kunci: ${q.kunciJawaban}${alt} (Skor ${q.skor})`);
+    lines.push(`Pembahasan: ${q.pembahasan}`);
+    lines.push('');
+  });
+  pkg.uraian.forEach((q) => {
+    lines.push(`No. ${q.nomor} (Uraian) — Skor Maksimal: ${q.skorMaksimal}`);
+    lines.push(`Contoh Jawaban: ${q.kunciJawaban}`);
+    lines.push('Rubrik Penskoran:');
+    q.rubrikPenskoran.forEach((r) => lines.push(`  - ${r.kriteria} (Skor: ${r.skor})`));
+    lines.push(`Pembahasan: ${q.pembahasan}`);
+    lines.push('');
+  });
+
+  if (pkg.catatanGuru) {
+    lines.push(`Catatan Guru: ${pkg.catatanGuru}`);
+  }
+
+  return lines.join('\n');
+}
+
+export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
+  const { input } = pkg;
+
+  const stimulusHtml = pkg.stimulus
+    .map((s, idx) => {
+      const tableHtml =
+        s.tabelData && s.tabelData.headers.length > 0
+          ? `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:10pt;">
+              <thead>
+                <tr>
+                  ${s.tabelData.headers
+                    .map(
+                      (h) =>
+                        `<th style="border:1px solid #334155;padding:5px 8px;background:#f1f5f9;text-align:left;">${escapeHtml(h)}</th>`,
+                    )
+                    .join('')}
+                </tr>
+              </thead>
+              <tbody>
+                ${s.tabelData.rows
+                  .map(
+                    (row) =>
+                      `<tr>${row
+                        .map(
+                          (cell) =>
+                            `<td style="border:1px solid #64748b;padding:5px 8px;">${escapeHtml(cell)}</td>`,
+                        )
+                        .join('')}</tr>`,
+                  )
+                  .join('')}
+              </tbody>
+            </table>`
+          : '';
+      return `<div style="border:1px solid #64748b;background:#f8fafc;padding:10px 14px;margin:10px 0;">
+        <p style="margin:0 0 4px 0;font-weight:bold;font-size:10.5pt;">Stimulus ${idx + 1} (${escapeHtml(s.id)}): ${escapeHtml(s.judul)} — <i>${escapeHtml(s.jenis)}</i></p>
+        <p style="margin:0;white-space:pre-line;line-height:1.5;">${escapeHtml(s.isi)}</p>
+        ${tableHtml}
+      </div>`;
+    })
+    .join('');
+
+  const pgHtml = pkg.pilihanGanda
+    .map(
+      (q) => `<div style="margin-bottom:10px;">
+        <p style="margin:0 0 4px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>
+        <table style="border-collapse:collapse;margin-left:18px;width:95%;">
+          ${q.opsi
+            .map(
+              (o) =>
+                `<tr><td style="width:24px;vertical-align:top;padding:1px 0;">${escapeHtml(o.huruf)}.</td><td style="padding:1px 0;">${escapeHtml(o.teks)}</td></tr>`,
+            )
+            .join('')}
+        </table>
+      </div>`,
+    )
+    .join('');
+
+  const isianHtml = pkg.isianSingkat
+    .map(
+      (q) =>
+        `<p style="margin:0 0 10px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>`,
+    )
+    .join('');
+
+  const uraianHtml = pkg.uraian
+    .map(
+      (q) => `<div style="margin-bottom:14px;">
+        <p style="margin:0 0 6px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>
+        <p style="margin:0;color:#64748b;">Jawab: ________________________________________________________________________</p>
+        <p style="margin:6px 0 0 0;color:#64748b;">_______________________________________________________________________________</p>
+      </div>`,
+    )
+    .join('');
+
+  const kisiHtml = `<table style="width:100%;border-collapse:collapse;font-size:9.5pt;">
+    <thead>
+      <tr>
+        <th style="border:1px solid #334155;padding:6px;background:#f1f5f9;">No.</th>
+        <th style="border:1px solid #334155;padding:6px;background:#f1f5f9;">Bentuk Soal</th>
+        <th style="border:1px solid #334155;padding:6px;background:#f1f5f9;">Indikator Soal</th>
+        <th style="border:1px solid #334155;padding:6px;background:#f1f5f9;">Level Kognitif</th>
+        <th style="border:1px solid #334155;padding:6px;background:#f1f5f9;">No. Soal</th>
+        <th style="border:1px solid #334155;padding:6px;background:#f1f5f9;">Kunci / Skor</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${pkg.kisiKisi
+        .map(
+          (row) => `<tr>
+            <td style="border:1px solid #64748b;padding:5px;text-align:center;">${row.noUrut}</td>
+            <td style="border:1px solid #64748b;padding:5px;">${escapeHtml(row.bentukSoal)}</td>
+            <td style="border:1px solid #64748b;padding:5px;">${escapeHtml(row.indikatorSoal)}</td>
+            <td style="border:1px solid #64748b;padding:5px;text-align:center;">${escapeHtml(row.levelKognitif)}</td>
+            <td style="border:1px solid #64748b;padding:5px;text-align:center;">${row.nomorSoal}</td>
+            <td style="border:1px solid #64748b;padding:5px;">${escapeHtml(row.kunciRingkas)} (${row.bobotSkor})</td>
+          </tr>`,
+        )
+        .join('')}
+    </tbody>
+  </table>
+  <p style="margin-top:8px;font-weight:bold;">Total Skor Maksimal: ${pkg.totalSkor}</p>`;
+
+  const kunciHtml = [
+    ...pkg.pilihanGanda.map(
+      (q) =>
+        `<div style="margin-bottom:8px;"><p style="margin:0;"><b>No. ${q.nomor} (Pilihan Ganda) — Kunci: ${escapeHtml(q.kunciJawaban)}</b> (Skor ${q.skor})</p><p style="margin:2px 0 0 0;">Pembahasan: ${escapeHtml(q.pembahasan)}</p></div>`,
+    ),
+    ...pkg.isianSingkat.map(
+      (q) =>
+        `<div style="margin-bottom:8px;"><p style="margin:0;"><b>No. ${q.nomor} (Isian Singkat) — Kunci: ${escapeHtml(q.kunciJawaban)}</b>${q.alternatifJawaban ? ` <i>(Alternatif: ${escapeHtml(q.alternatifJawaban)})</i>` : ''} (Skor ${q.skor})</p><p style="margin:2px 0 0 0;">Pembahasan: ${escapeHtml(q.pembahasan)}</p></div>`,
+    ),
+    ...pkg.uraian.map(
+      (q) =>
+        `<div style="margin-bottom:10px;">
+          <p style="margin:0;"><b>No. ${q.nomor} (Uraian) — Skor Maksimal: ${q.skorMaksimal}</b></p>
+          <p style="margin:2px 0;">Contoh Jawaban: ${escapeHtml(q.kunciJawaban)}</p>
+          <ul style="margin:2px 0 2px 18px;padding:0;">
+            ${q.rubrikPenskoran.map((r) => `<li>${escapeHtml(r.kriteria)} (Skor: ${r.skor})</li>`).join('')}
+          </ul>
+          <p style="margin:2px 0 0 0;">Pembahasan: ${escapeHtml(q.pembahasan)}</p>
+        </div>`,
+    ),
+  ].join('');
+
+  const htmlDocument = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(pkg.judulAsesmen)}</title>
+  <style>
+    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #0f172a; line-height: 1.45; }
+    h1 { font-size: 14pt; margin: 0 0 4px 0; text-align: center; }
+    h2 { font-size: 12pt; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
+  </style>
+</head>
+<body>
+  ${input.namaSekolah ? `<p style="text-align:center;font-weight:bold;font-size:12pt;margin:0;">${escapeHtml(input.namaSekolah.toUpperCase())}</p>` : ''}
+  <h1>${escapeHtml(pkg.judulAsesmen.toUpperCase())}</h1>
+  <table style="width:100%;border-top:2px solid #0f172a;border-bottom:1px solid #0f172a;margin:8px 0 12px 0;padding:4px 0;font-size:10pt;">
+    <tr>
+      <td><b>Mata Pelajaran:</b> ${escapeHtml(input.mataPelajaran)}</td>
+      <td><b>Kelas / Fase:</b> ${input.kelas} (${escapeHtml(pkg.faseKurikulum)})</td>
+      <td><b>Semester:</b> ${input.semester} (${input.semester === 1 ? 'Ganjil' : 'Genap'})</td>
+    </tr>
+    <tr>
+      <td><b>Nama Siswa:</b> ______________________</td>
+      <td><b>No. Absen:</b> ________</td>
+      <td><b>Alokasi Waktu:</b> ${escapeHtml(input.alokasiWaktu)}</td>
+    </tr>
+  </table>
+  <p style="margin:6px 0 2px 0;"><b>Petunjuk Umum:</b></p>
+  <ol style="margin:0 0 12px 18px;padding:0;font-size:10pt;">
+    ${pkg.petunjukUmum.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+  </ol>
+  ${stimulusHtml}
+  ${pkg.pilihanGanda.length > 0 ? `<h2>I. Pilihan Ganda</h2>${pgHtml}` : ''}
+  ${pkg.isianSingkat.length > 0 ? `<h2>II. Isian Singkat &amp; Melengkapi</h2>${isianHtml}` : ''}
+  ${pkg.uraian.length > 0 ? `<h2>III. Uraian</h2>${uraianHtml}` : ''}
+  <br clear="all" style="page-break-before:always" />
+  <h1>KISI-KISI PENULISAN SOAL</h1>
+  <p style="font-size:10pt;margin:4px 0 8px 0;"><b>Mata Pelajaran:</b> ${escapeHtml(input.mataPelajaran)} | <b>Kelas:</b> ${input.kelas} (${escapeHtml(pkg.faseKurikulum)}) | <b>Semester:</b> ${input.semester}</p>
+  <p style="font-size:10pt;margin:0 0 8px 0;"><b>Tujuan Pembelajaran:</b> ${escapeHtml(input.tujuanPembelajaran)}</p>
+  ${kisiHtml}
+  <br clear="all" style="page-break-before:always" />
+  <h1>KUNCI JAWABAN, RUBRIK &amp; PEMBAHASAN</h1>
+  ${kunciHtml}
+  ${pkg.catatanGuru ? `<p style="margin-top:12px;font-size:10pt;"><b>Catatan Guru:</b> ${escapeHtml(pkg.catatanGuru)}</p>` : ''}
+</body>
+</html>`;
+
+  const blob = new Blob(['\ufeff', htmlDocument], {
+    type: 'application/msword;charset=utf-8',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const safeName = `${input.mataPelajaran}_Kelas_${input.kelas}_Smt_${input.semester}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+  link.href = url;
+  link.download = `RakitSoal_${safeName}.doc`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export function loadHistory(): GeneratedSoalPackage[] {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePackageToHistory(pkg: GeneratedSoalPackage): GeneratedSoalPackage[] {
+  try {
+    const current = loadHistory().filter((item) => item.id !== pkg.id);
+    const updated = [pkg, ...current].slice(0, MAX_HISTORY_ITEMS);
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}
+
+export function deletePackageFromHistory(id: string): GeneratedSoalPackage[] {
+  try {
+    const updated = loadHistory().filter((item) => item.id !== id);
+    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  } catch {
+    return [];
+  }
+}

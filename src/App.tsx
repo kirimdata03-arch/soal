@@ -1,0 +1,288 @@
+import { useEffect, useRef, useState } from 'react';
+import { DocumentViewer } from './components/DocumentViewer';
+import { HistoryDrawer } from './components/HistoryDrawer';
+import { SoalForm } from './components/SoalForm';
+import { DEFAULT_SOAL_INPUT } from './data/curriculum';
+import type {
+  ActiveDocumentTab,
+  GeneratedSoalPackage,
+  SoalRequestInput,
+} from './types/soal';
+import {
+  deletePackageFromHistory,
+  downloadAsWordDoc,
+  formatPackageAsText,
+  loadHistory,
+  savePackageToHistory,
+} from './utils/exporters';
+
+export default function App() {
+  const [formInput, setFormInput] = useState<SoalRequestInput>(DEFAULT_SOAL_INPUT);
+  const [currentPackage, setCurrentPackage] =
+    useState<GeneratedSoalPackage | null>(null);
+  const [history, setHistory] = useState<GeneratedSoalPackage[]>([]);
+  const [activeTab, setActiveTab] = useState<ActiveDocumentTab>('naskah');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const formRef = useRef<HTMLDivElement | null>(null);
+  const viewerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setHistory(loadHistory());
+  }, []);
+
+  const showToast = (message: string) => {
+    setToast(message);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === message ? null : prev));
+    }, 2800);
+  };
+
+  const handleGenerate = async () => {
+    setErrorMessage(null);
+    setIsLoading(true);
+
+    if (window.innerWidth < 1024 && viewerRef.current) {
+      viewerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    try {
+      const response = await fetch('/api/generate-soal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formInput),
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          data?.error ||
+            'Terjadi kendala saat membuat paket soal. Silakan coba lagi.',
+        );
+      }
+
+      const generated = data as GeneratedSoalPackage;
+      setCurrentPackage(generated);
+      setActiveTab('naskah');
+      const updatedHistory = savePackageToHistory(generated);
+      setHistory(updatedHistory);
+      showToast('Paket soal lengkap berhasil dibuat dan disimpan di riwayat.');
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Koneksi ke server gagal. Silakan periksa jaringan Anda dan coba kembali.';
+      setErrorMessage(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleReset = () => {
+    setFormInput(DEFAULT_SOAL_INPUT);
+    setErrorMessage(null);
+  };
+
+  const handleCopyText = async () => {
+    if (!currentPackage) return;
+    try {
+      await navigator.clipboard.writeText(formatPackageAsText(currentPackage));
+      setCopied(true);
+      showToast('Teks naskah soal, kisi-kisi, dan kunci jawaban disalin.');
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      showToast('Gagal menyalin otomatis. Silakan gunakan tombol Unduh Word.');
+    }
+  };
+
+  const handleDownloadWord = () => {
+    if (!currentPackage) return;
+    downloadAsWordDoc(currentPackage);
+    showToast('Dokumen Word (.doc) sedang diunduh.');
+  };
+
+  const handlePrint = () => {
+    if (!currentPackage) {
+      showToast('Buat paket soal terlebih dahulu sebelum mencetak.');
+      return;
+    }
+    window.print();
+  };
+
+  const handleUpdatePackage = (updated: GeneratedSoalPackage) => {
+    setCurrentPackage(updated);
+    setHistory(savePackageToHistory(updated));
+    showToast('Perubahan butir soal disimpan.');
+  };
+
+  const handleSelectHistory = (pkg: GeneratedSoalPackage) => {
+    setCurrentPackage(pkg);
+    setFormInput(pkg.input);
+    setErrorMessage(null);
+    setActiveTab('naskah');
+    if (viewerRef.current) {
+      viewerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleDeleteHistory = (id: string) => {
+    const updated = deletePackageFromHistory(id);
+    setHistory(updated);
+    if (currentPackage?.id === id) {
+      setCurrentPackage(null);
+    }
+  };
+
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const goToTab = (tab: ActiveDocumentTab) => {
+    if (!currentPackage) {
+      showToast('Silakan buat paket soal terlebih dahulu.');
+      scrollToForm();
+      return;
+    }
+    setActiveTab(tab);
+    viewerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* Top Bar Contract: exactly 3 zones separated by gap-8 */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 print-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Single text element wordmark */}
+          <a
+            href="#top"
+            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          >
+            RakitSoal SD
+          </a>
+
+          {/* Zone 2: Concise single-line navigation links */}
+          <nav
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600"
+            aria-label="Navigasi utama"
+          >
+            <button
+              type="button"
+              onClick={scrollToForm}
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Generator
+            </button>
+            <button
+              type="button"
+              onClick={() => goToTab('naskah')}
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Naskah
+            </button>
+            <button
+              type="button"
+              onClick={() => goToTab('kisi-kisi')}
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Kisi-Kisi
+            </button>
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(true)}
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Riwayat
+            </button>
+          </nav>
+
+          {/* Zone 3: 1 primary action */}
+          <div className="flex items-center shrink-0">
+            <button
+              type="button"
+              onClick={currentPackage ? handlePrint : () => setHistoryOpen(true)}
+              className="px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {currentPackage ? 'Cetak / PDF' : 'Buka Riwayat'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Split Workbench */}
+      <main
+        id="top"
+        className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Left Zone: Form */}
+          <div
+            ref={formRef}
+            className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-24 print-hidden"
+          >
+            <SoalForm
+              value={formInput}
+              onChange={setFormInput}
+              onSubmit={handleGenerate}
+              onReset={handleReset}
+              isLoading={isLoading}
+              errorMessage={errorMessage}
+            />
+          </div>
+
+          {/* Right Zone: Printable Document Workspace */}
+          <div ref={viewerRef} className="lg:col-span-7 xl:col-span-8 min-w-0">
+            <DocumentViewer
+              paket={currentPackage}
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              isLoading={isLoading}
+              onRegenerate={handleGenerate}
+              onCopyText={handleCopyText}
+              onDownloadWord={handleDownloadWord}
+              onPrint={handlePrint}
+              onUpdatePackage={handleUpdatePackage}
+              copied={copied}
+            />
+          </div>
+        </div>
+      </main>
+
+      {/* Minimal quiet footer */}
+      <footer className="border-t border-slate-200 bg-white print-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>RakitSoal SD · Perangkat asesmen Sekolah Dasar kelas 1–6.</span>
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="hover:text-slate-900 underline underline-offset-4 cursor-pointer"
+          >
+            Riwayat tersimpan ({history.length})
+          </button>
+        </div>
+      </footer>
+
+      <HistoryDrawer
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        items={history}
+        activeId={currentPackage?.id ?? null}
+        onSelect={handleSelectHistory}
+        onDelete={handleDeleteHistory}
+      />
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg print-hidden"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
