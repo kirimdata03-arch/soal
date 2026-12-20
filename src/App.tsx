@@ -254,7 +254,10 @@ export default function App() {
       {/* Minimal quiet footer */}
       <footer className="border-t border-slate-200 bg-white print-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>RakitSoal SD · Perangkat asesmen Sekolah Dasar kelas 1–6.</span>
+          <span>
+            RakitSoal SD · Perangkat asesmen Sekolah Dasar kelas 1–6 · Dibuat oleh{' '}
+            <span className="font-medium text-slate-700">Kombel BISA Bentenna</span>
+          </span>
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
