@@ -82,6 +82,10 @@ export function formatPackageAsText(pkg: GeneratedSoalPackage): string {
 
   lines.push('');
   lines.push('=== KISI-KISI SOAL ===');
+  if (input.capaianPembelajaran) {
+    lines.push(`Capaian Pembelajaran (CP): ${input.capaianPembelajaran}`);
+  }
+  lines.push(`Tujuan Pembelajaran (TP): ${input.tujuanPembelajaran}`);
   pkg.kisiKisi.forEach((row) => {
     lines.push(
       `No. ${row.nomorSoal} | ${row.bentukSoal} | ${row.levelKognitif} | Indikator: ${row.indikatorSoal} | Kunci: ${row.kunciRingkas} | Skor: ${row.bobotSkor}`,
@@ -343,7 +347,8 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   <br clear="all" style="page-break-before:always" />
   <h1>KISI-KISI PENULISAN SOAL</h1>
   <p style="font-size:10pt;margin:4px 0 8px 0;"><b>Mata Pelajaran:</b> ${escapeHtml(input.mataPelajaran)} | <b>Kelas:</b> ${input.kelas} (${escapeHtml(pkg.faseKurikulum)}) | <b>Semester:</b> ${input.semester}</p>
-  <p style="font-size:10pt;margin:0 0 8px 0;"><b>Tujuan Pembelajaran:</b> ${escapeHtml(input.tujuanPembelajaran)}</p>
+  ${input.capaianPembelajaran ? `<p style="font-size:10pt;margin:0 0 4px 0;"><b>Capaian Pembelajaran (CP):</b> ${escapeHtml(input.capaianPembelajaran)}</p>` : ''}
+  <p style="font-size:10pt;margin:0 0 8px 0;"><b>Tujuan Pembelajaran (TP):</b> ${escapeHtml(input.tujuanPembelajaran)}</p>
   ${kisiHtml}
   <br clear="all" style="page-break-before:always" />
   <h1>KUNCI JAWABAN, RUBRIK &amp; PEMBAHASAN</h1>

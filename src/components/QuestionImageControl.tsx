@@ -45,7 +45,7 @@ export function ImageAttachButton({
         type="button"
         disabled={busy}
         onClick={() => inputRef.current?.click()}
-        className="print-hidden opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer whitespace-nowrap"
+        className="print-hidden opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 hover:text-sky-700 px-2 py-1 rounded-md hover:bg-sky-50 transition-opacity shrink-0 cursor-pointer whitespace-nowrap"
         title={hasImage ? 'Ganti gambar' : 'Tambahkan gambar'}
       >
         <ImagePlus className="h-3 w-3" />
@@ -143,21 +143,21 @@ export function QuestionImageFigure({
 
       {/* Compact layout toolbar (hidden on print) */}
       <div
-        className={`print-hidden mt-2 p-2 rounded-lg border border-slate-200 bg-slate-50 font-sans space-y-2 transition-opacity ${
-          showControls ? 'opacity-100' : 'opacity-80 sm:opacity-60 hover:opacity-100 focus-within:opacity-100'
+        className={`print-hidden mt-2 p-2.5 rounded-xl border border-sky-100 bg-sky-50/70 font-sans space-y-2 transition-opacity ${
+          showControls ? 'opacity-100' : 'opacity-85 sm:opacity-65 hover:opacity-100 focus-within:opacity-100'
         } ${image.position === 'samping' ? 'w-[220px] max-w-full' : 'max-w-[440px]'}`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-0.5 bg-slate-200/70 p-0.5 rounded-md">
+          <div className="flex items-center gap-0.5 bg-white border border-sky-100 p-0.5 rounded-lg">
             {positionOptions.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => onUpdate({ ...image, position: opt.value })}
-                className={`px-2 py-0.5 text-[10px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   image.position === opt.value
-                    ? 'bg-white text-teal-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-sky-700'
                 }`}
               >
                 {opt.label}
@@ -165,16 +165,16 @@ export function QuestionImageFigure({
             ))}
           </div>
 
-          <div className="flex items-center gap-0.5 bg-slate-200/70 p-0.5 rounded-md">
+          <div className="flex items-center gap-0.5 bg-white border border-sky-100 p-0.5 rounded-lg">
             {sizeOptions.map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => onUpdate({ ...image, size: opt.value })}
-                className={`px-2 py-0.5 text-[10px] font-medium rounded transition-colors cursor-pointer whitespace-nowrap ${
+                className={`px-2 py-0.5 text-[10px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                   image.size === opt.value
-                    ? 'bg-white text-teal-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-sky-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-sky-700'
                 }`}
               >
                 {opt.label}
@@ -189,7 +189,7 @@ export function QuestionImageFigure({
             value={image.caption ?? ''}
             onChange={(e) => onUpdate({ ...image, caption: e.target.value })}
             placeholder="Keterangan gambar (opsional)"
-            className="flex-1 min-w-0 h-7 px-2 text-[11px] rounded border border-slate-300 bg-white text-slate-800 placeholder:text-slate-400"
+            className="flex-1 min-w-0 h-7 px-2 text-[11px] rounded-md border border-sky-200/80 bg-white text-slate-800 placeholder:text-slate-400"
           />
           <input
             ref={fileRef}
@@ -203,7 +203,7 @@ export function QuestionImageFigure({
             onClick={() => fileRef.current?.click()}
             title="Ganti gambar"
             aria-label="Ganti gambar"
-            className="h-7 w-7 inline-flex items-center justify-center rounded border border-slate-300 bg-white text-slate-600 hover:text-teal-700 cursor-pointer shrink-0"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 cursor-pointer shrink-0"
           >
             <ImagePlus className="h-3.5 w-3.5" />
           </button>
@@ -212,7 +212,7 @@ export function QuestionImageFigure({
             onClick={onRemove}
             title="Hapus gambar"
             aria-label="Hapus gambar"
-            className="h-7 w-7 inline-flex items-center justify-center rounded border border-slate-200 bg-white text-slate-500 hover:text-red-700 hover:border-red-200 cursor-pointer shrink-0"
+            className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:text-red-700 hover:border-red-200 hover:bg-red-50 cursor-pointer shrink-0"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>

@@ -23,7 +23,7 @@ import {
 } from './QuestionImageControl';
 
 const EMPTY_STATE_IMAGE =
-  '/src/assets/images/editorial_teacher_desk_1797773788722.jpg';
+  '/src/assets/images/bright_teacher_studio_desk_1797792967606.jpg';
 
 const LOADING_MESSAGES = [
   'Menyusun stimulus dan konteks bacaan yang sesuai jenjang kelas...',
@@ -263,24 +263,24 @@ export function DocumentViewer({
 
   if (isLoading) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-12 min-h-[540px] flex flex-col justify-center items-center text-center">
-        <div className="w-10 h-10 rounded-full border-2 border-slate-200 border-t-teal-700 animate-spin mb-6" />
-        <h2 className="text-lg font-semibold text-slate-900">
+      <div className="bg-white border border-sky-100 rounded-2xl shadow-[0_2px_4px_rgba(15,23,42,0.03),0_12px_32px_-12px_rgba(2,132,199,0.12)] p-8 sm:p-12 min-h-[560px] flex flex-col justify-center items-center text-center">
+        <div className="w-12 h-12 rounded-full border-[3px] border-sky-100 border-t-sky-600 border-r-teal-500 animate-spin mb-6" />
+        <h2 className="text-xl font-bold tracking-tight text-slate-900">
           Sedang menyusun paket soal lengkap
         </h2>
         <p className="text-sm text-slate-600 mt-2 max-w-md leading-relaxed">
           {LOADING_MESSAGES[loadingIdx]}
         </p>
 
-        {/* Subtle editorial paper skeleton */}
-        <div className="w-full max-w-lg mt-10 space-y-3 text-left opacity-70" aria-hidden="true">
-          <div className="h-3.5 bg-slate-100 rounded w-1/3 mx-auto" />
-          <div className="h-2.5 bg-slate-100 rounded w-2/3 mx-auto" />
-          <div className="h-px bg-slate-200 my-4" />
-          <div className="h-20 bg-slate-50 border border-slate-100 rounded-lg" />
-          <div className="h-3 bg-slate-100 rounded w-11/12" />
-          <div className="h-3 bg-slate-100 rounded w-3/4" />
-          <div className="h-3 bg-slate-100 rounded w-5/6" />
+        {/* Subtle luminous paper skeleton */}
+        <div className="w-full max-w-lg mt-10 space-y-3 text-left opacity-80" aria-hidden="true">
+          <div className="h-3.5 bg-sky-100/80 rounded-full w-1/3 mx-auto animate-pulse" />
+          <div className="h-2.5 bg-slate-100 rounded-full w-2/3 mx-auto animate-pulse" />
+          <div className="h-px bg-sky-100 my-4" />
+          <div className="h-20 bg-sky-50/60 border border-sky-100 rounded-xl animate-pulse" />
+          <div className="h-3 bg-slate-100 rounded-full w-11/12 animate-pulse" />
+          <div className="h-3 bg-slate-100 rounded-full w-3/4 animate-pulse" />
+          <div className="h-3 bg-slate-100 rounded-full w-5/6 animate-pulse" />
         </div>
       </div>
     );
@@ -288,43 +288,52 @@ export function DocumentViewer({
 
   if (!paket) {
     return (
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden print-hidden">
-        <div className="relative h-64 sm:h-72 bg-slate-100 overflow-hidden">
+      <div className="bg-white border border-sky-100 rounded-2xl shadow-[0_2px_4px_rgba(15,23,42,0.03),0_14px_36px_-12px_rgba(2,132,199,0.14)] overflow-hidden print-hidden">
+        <div className="relative h-72 sm:h-[340px] bg-sky-50 overflow-hidden">
           {!imageError ? (
             <img
               src={EMPTY_STATE_IMAGE}
-              alt="Meja guru SD dengan lembar kertas ujian rapi, pensil kayu, penggaris, dan pembatas buku"
+              alt="Meja kerja guru SD yang cerah dengan lembar soal rapi, buku biru muda, penggaris, dan tempat pensil"
               referrerPolicy="no-referrer"
               onError={() => setImageError(true)}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-right"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-slate-100 via-teal-50/50 to-slate-200 flex items-center justify-center">
-              <FileText className="h-12 w-12 text-teal-700/40" />
+            <div className="w-full h-full bg-gradient-to-br from-sky-100 via-white to-teal-50 flex items-center justify-center">
+              <FileText className="h-14 w-14 text-sky-500/40" />
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/75 to-transparent flex items-center">
-            <div className="max-w-md px-6 sm:px-8">
-              <p className="text-xs font-medium text-teal-800 mb-2">
+          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/88 to-white/10 flex items-center">
+            <div className="max-w-lg px-6 sm:px-9">
+              <p className="text-xs font-semibold text-sky-700 mb-2.5">
                 Kurikulum Merdeka · SD Kelas 1–6
               </p>
               <h2
-                className="text-2xl sm:text-[26px] font-semibold leading-tight text-slate-900"
+                className="text-2xl sm:text-[30px] font-extrabold leading-[1.2] tracking-tight text-slate-900"
                 style={{ textWrap: 'balance' }}
               >
                 Naskah soal, kisi-kisi, dan pembahasan siap cetak dalam satu klik.
               </h2>
-              <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                Lengkapi tujuan pembelajaran, materi pokok, dan indikator di panel kiri atau pilih salah satu contoh cepat untuk langsung melihat hasilnya.
+              <p className="text-sm text-slate-600 mt-3.5 leading-relaxed max-w-md">
+                Lengkapi tujuan pembelajaran, materi pokok, dan indikator di panel kiri atau muat contoh cepat untuk langsung melihat hasilnya.
               </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-teal-700">
+                <span>Dukung Gambar Soal</span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span>Ekspor Word (.doc)</span>
+                <span aria-hidden="true" className="text-slate-300">·</span>
+                <span>Siap Cetak A4</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-200">
+        <div className="p-6 sm:p-9 grid grid-cols-1 md:grid-cols-3 gap-7 border-t border-sky-100 bg-gradient-to-b from-white to-sky-50/35">
           <div>
-            <p className="text-xs font-mono tabular-nums text-slate-400 mb-1.5">01</p>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <p className="text-xs font-mono font-semibold tabular-nums text-sky-600 mb-2">
+              01
+            </p>
+            <h3 className="text-sm font-bold text-slate-900">
               Stimulus &amp; Naskah Soal
             </h3>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
@@ -332,8 +341,10 @@ export function DocumentViewer({
             </p>
           </div>
           <div>
-            <p className="text-xs font-mono tabular-nums text-slate-400 mb-1.5">02</p>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <p className="text-xs font-mono font-semibold tabular-nums text-teal-600 mb-2">
+              02
+            </p>
+            <h3 className="text-sm font-bold text-slate-900">
               Kisi-Kisi Terstruktur
             </h3>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
@@ -341,8 +352,10 @@ export function DocumentViewer({
             </p>
           </div>
           <div>
-            <p className="text-xs font-mono tabular-nums text-slate-400 mb-1.5">03</p>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <p className="text-xs font-mono font-semibold tabular-nums text-sky-600 mb-2">
+              03
+            </p>
+            <h3 className="text-sm font-bold text-slate-900">
               Kunci, Rubrik &amp; Ekspor
             </h3>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
@@ -365,9 +378,9 @@ export function DocumentViewer({
   return (
     <div className="space-y-4">
       {/* Toolbar (hidden on print) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3 print-hidden">
+      <div className="bg-white border border-sky-100 rounded-2xl shadow-[0_2px_4px_rgba(15,23,42,0.03),0_10px_28px_-12px_rgba(2,132,199,0.12)] p-3 flex flex-col xl:flex-row xl:items-center justify-between gap-3 print-hidden">
         <div
-          className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto"
+          className="flex items-center gap-1 p-1 bg-sky-50/90 border border-sky-100 rounded-xl overflow-x-auto"
           role="tablist"
           aria-label="Bagian Dokumen"
         >
@@ -387,10 +400,10 @@ export function DocumentViewer({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onTabChange(tab.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-white text-teal-800 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-sky-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-sky-700 hover:bg-white/80'
                 }`}
               >
                 {tab.label}
@@ -403,16 +416,16 @@ export function DocumentViewer({
           <button
             type="button"
             onClick={onCopyText}
-            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-sky-200/80 bg-white hover:bg-sky-50 hover:border-sky-300 text-xs font-semibold text-slate-700 hover:text-sky-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-teal-700" />
+                <Check className="h-3.5 w-3.5 text-teal-600" />
                 Tersalin
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5 text-sky-600" />
                 Salin
               </>
             )}
@@ -420,23 +433,23 @@ export function DocumentViewer({
           <button
             type="button"
             onClick={onDownloadWord}
-            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-sky-200/80 bg-white hover:bg-sky-50 hover:border-sky-300 text-xs font-semibold text-slate-700 hover:text-sky-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5 text-sky-600" />
             Word (.doc)
           </button>
           <button
             type="button"
             onClick={onRegenerate}
-            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-xl border border-sky-200/80 bg-white hover:bg-sky-50 hover:border-sky-300 text-xs font-semibold text-slate-700 hover:text-sky-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw className="h-3.5 w-3.5 text-teal-600" />
             Buat Ulang
           </button>
           <button
             type="button"
             onClick={onPrint}
-            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-xs font-bold text-white shadow-[0_4px_12px_-3px_rgba(2,132,199,0.45)] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" />
             Cetak / PDF
@@ -445,24 +458,24 @@ export function DocumentViewer({
       </div>
 
       {/* Ringkasan teks biasa tanpa pill */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-slate-500 print-hidden">
-        <span className="font-medium text-slate-700">{paket.input.mataPelajaran}</span>
-        <span aria-hidden="true">·</span>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1.5 text-xs text-slate-500 print-hidden">
+        <span className="font-semibold text-sky-900">{paket.input.mataPelajaran}</span>
+        <span aria-hidden="true" className="text-slate-300">·</span>
         <span>
           Kelas {paket.input.kelas} ({paket.faseKurikulum})
         </span>
-        <span aria-hidden="true">·</span>
+        <span aria-hidden="true" className="text-slate-300">·</span>
         <span>
           Semester {paket.input.semester} ({paket.input.semester === 1 ? 'Ganjil' : 'Genap'})
         </span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">{totalButir} butir soal</span>
-        <span aria-hidden="true">·</span>
-        <span className="tabular-nums">Skor maks {paket.totalSkor}</span>
+        <span aria-hidden="true" className="text-slate-300">·</span>
+        <span className="tabular-nums font-medium text-slate-700">{totalButir} butir soal</span>
+        <span aria-hidden="true" className="text-slate-300">·</span>
+        <span className="tabular-nums font-medium text-teal-700">Skor maks {paket.totalSkor}</span>
       </div>
 
       {/* Lembar Kertas Dokumen Siap Cetak */}
-      <article className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 print-surface font-serif text-slate-900">
+      <article className="bg-white border border-sky-100 rounded-2xl shadow-[0_2px_6px_rgba(15,23,42,0.04),0_18px_44px_-14px_rgba(14,116,144,0.14)] p-6 sm:p-10 print-surface font-serif text-slate-900">
         {/* BAGIAN 1: NASKAH SOAL */}
         {showNaskah && (
           <section>
@@ -583,9 +596,9 @@ export function DocumentViewer({
                 {paket.stimulus.map((stim, idx) => (
                   <div
                     key={stim.id}
-                    className="group p-4 sm:p-5 bg-slate-50 border border-slate-300 rounded-lg print-avoid-break"
+                    className="group p-4 sm:p-5 bg-sky-50/55 print:bg-slate-50 border border-sky-200/80 print:border-slate-300 rounded-xl print-avoid-break"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-200 font-sans">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-sky-200/70 print:border-slate-200 font-sans">
                       <h3 className="text-sm font-bold text-slate-900">
                         Stimulus {idx + 1} ({stim.id}): {stim.judul}
                       </h3>
@@ -693,9 +706,9 @@ export function DocumentViewer({
                     return (
                       <div key={q.nomor} className="print-avoid-break group">
                         {isEditingThis ? (
-                          <div className="font-sans p-4 bg-slate-50 border border-teal-300 rounded-lg space-y-3 print-hidden">
+                          <div className="font-sans p-4 bg-sky-50/60 border border-sky-300 rounded-xl space-y-3 print-hidden">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-teal-800">
+                              <span className="text-xs font-bold text-sky-800">
                                 Sunting Soal No. {q.nomor}
                               </span>
                               <button
@@ -772,7 +785,7 @@ export function DocumentViewer({
                               <button
                                 type="button"
                                 onClick={saveEdit}
-                                className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg cursor-pointer"
                               >
                                 Simpan Perubahan
                               </button>
@@ -849,7 +862,7 @@ export function DocumentViewer({
                                   <button
                                     type="button"
                                     onClick={() => startEditPG(q)}
-                                    className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                    className="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 hover:text-sky-700 px-2 py-1 rounded-md hover:bg-sky-50 transition-opacity shrink-0 cursor-pointer"
                                     title="Sunting soal"
                                   >
                                     <Pencil className="h-3 w-3" />
@@ -883,9 +896,9 @@ export function DocumentViewer({
                     return (
                       <div key={q.nomor} className="print-avoid-break group">
                         {isEditingThis ? (
-                          <div className="font-sans p-4 bg-slate-50 border border-teal-300 rounded-lg space-y-3 print-hidden">
+                          <div className="font-sans p-4 bg-sky-50/60 border border-sky-300 rounded-xl space-y-3 print-hidden">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-teal-800">
+                              <span className="text-xs font-bold text-sky-800">
                                 Sunting Isian No. {q.nomor}
                               </span>
                               <button
@@ -937,7 +950,7 @@ export function DocumentViewer({
                               <button
                                 type="button"
                                 onClick={saveEdit}
-                                className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg cursor-pointer"
                               >
                                 Simpan Perubahan
                               </button>
@@ -997,7 +1010,7 @@ export function DocumentViewer({
                                 <button
                                   type="button"
                                   onClick={() => startEditIsian(q)}
-                                  className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                  className="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 hover:text-sky-700 px-2 py-1 rounded-md hover:bg-sky-50 transition-opacity shrink-0 cursor-pointer"
                                   title="Sunting soal"
                                 >
                                   <Pencil className="h-3 w-3" />
@@ -1030,9 +1043,9 @@ export function DocumentViewer({
                     return (
                       <div key={q.nomor} className="print-avoid-break group">
                         {isEditingThis ? (
-                          <div className="font-sans p-4 bg-slate-50 border border-teal-300 rounded-lg space-y-3 print-hidden">
+                          <div className="font-sans p-4 bg-sky-50/60 border border-sky-300 rounded-xl space-y-3 print-hidden">
                             <div className="flex items-center justify-between">
-                              <span className="text-xs font-semibold text-teal-800">
+                              <span className="text-xs font-bold text-sky-800">
                                 Sunting Uraian No. {q.nomor}
                               </span>
                               <button
@@ -1082,7 +1095,7 @@ export function DocumentViewer({
                               <button
                                 type="button"
                                 onClick={saveEdit}
-                                className="px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md cursor-pointer"
+                                className="px-3.5 py-1.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg cursor-pointer"
                               >
                                 Simpan Perubahan
                               </button>
@@ -1150,7 +1163,7 @@ export function DocumentViewer({
                                   <button
                                     type="button"
                                     onClick={() => startEditUraian(q)}
-                                    className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                    className="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans font-medium text-slate-500 hover:text-sky-700 px-2 py-1 rounded-md hover:bg-sky-50 transition-opacity shrink-0 cursor-pointer"
                                     title="Sunting soal"
                                   >
                                     <Pencil className="h-3 w-3" />
@@ -1184,7 +1197,15 @@ export function DocumentViewer({
               </p>
             </header>
 
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-slate-50 border border-slate-200 rounded-lg p-4 mb-5">
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs bg-sky-50/60 print:bg-slate-50 border border-sky-200/80 print:border-slate-200 rounded-xl p-4 mb-5">
+              {paket.input.capaianPembelajaran && (
+                <div className="md:col-span-2 pb-3 border-b border-sky-200/60 print:border-slate-200">
+                  <dt className="font-semibold text-slate-900">Capaian Pembelajaran (CP)</dt>
+                  <dd className="text-slate-700 mt-0.5 leading-relaxed">
+                    {paket.input.capaianPembelajaran}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="font-semibold text-slate-900">Tujuan Pembelajaran (TP)</dt>
                 <dd className="text-slate-700 mt-0.5 leading-relaxed">
@@ -1202,7 +1223,7 @@ export function DocumentViewer({
             <div className="overflow-x-auto">
               <table className="w-full border border-slate-300 text-xs">
                 <thead>
-                  <tr className="bg-slate-100 text-slate-900">
+                  <tr className="bg-sky-50 print:bg-slate-100 text-slate-900">
                     <th className="border border-slate-300 px-2.5 py-2 text-center font-semibold w-10">
                       No
                     </th>
@@ -1298,7 +1319,7 @@ export function DocumentViewer({
                       <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                         {q.nomor}.{' '}
                       </span>
-                      <span className="font-bold text-teal-800">
+                      <span className="font-bold text-sky-700 print:text-black">
                         {q.kunciJawaban}
                       </span>
                     </div>
@@ -1321,7 +1342,7 @@ export function DocumentViewer({
                           <span className="font-mono tabular-nums mr-1.5">
                             No. {q.nomor}
                           </span>
-                          · Kunci: <span className="text-teal-800">{q.kunciJawaban}</span>
+                          · Kunci: <span className="text-sky-700 print:text-black">{q.kunciJawaban}</span>
                         </p>
                         <span className="text-[11px] text-slate-500 tabular-nums">
                           {q.levelKognitif} · {q.skor} poin
@@ -1350,7 +1371,7 @@ export function DocumentViewer({
                           <span className="font-mono tabular-nums mr-1.5">
                             No. {q.nomor}
                           </span>
-                          · Kunci: <span className="text-teal-800">{q.kunciJawaban}</span>
+                          · Kunci: <span className="text-sky-700 print:text-black">{q.kunciJawaban}</span>
                         </p>
                         <span className="text-[11px] text-slate-500 tabular-nums">
                           {q.levelKognitif} · {q.skor} poin
@@ -1380,9 +1401,9 @@ export function DocumentViewer({
                   {paket.uraian.map((q) => (
                     <div
                       key={q.nomor}
-                      className="p-4 bg-slate-50 border border-slate-200 rounded-lg print-avoid-break"
+                      className="p-4 bg-sky-50/50 print:bg-slate-50 border border-sky-200/80 print:border-slate-200 rounded-xl print-avoid-break"
                     >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs pb-2 border-b border-slate-200">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs pb-2 border-b border-sky-200/70 print:border-slate-200">
                         <span className="font-bold text-slate-900 font-mono tabular-nums">
                           No. {q.nomor} (Uraian)
                         </span>
@@ -1397,7 +1418,7 @@ export function DocumentViewer({
                       <div className="mt-3 overflow-x-auto">
                         <table className="w-full border border-slate-300 text-xs bg-white">
                           <thead>
-                            <tr className="bg-slate-100">
+                            <tr className="bg-sky-50 print:bg-slate-100">
                               <th className="border border-slate-300 px-2.5 py-1.5 text-left font-semibold text-slate-800">
                                 Kriteria Penskoran
                               </th>
@@ -1432,7 +1453,7 @@ export function DocumentViewer({
 
             {/* Catatan Guru & Tanda Tangan */}
             {paket.catatanGuru && (
-              <div className="p-4 border border-slate-200 rounded-lg bg-slate-50/70 text-xs text-slate-700 leading-relaxed print-avoid-break">
+              <div className="p-4 border border-sky-200/80 print:border-slate-200 rounded-xl bg-sky-50/50 print:bg-slate-50/70 text-xs text-slate-700 leading-relaxed print-avoid-break">
                 <strong className="font-semibold text-slate-900">
                   Catatan Pelaksanaan Guru:
                 </strong>{' '}

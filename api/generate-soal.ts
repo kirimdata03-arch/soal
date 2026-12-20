@@ -34,6 +34,7 @@ interface RequestPayload {
   mataPelajaran?: string;
   kelas?: number;
   semester?: number;
+  capaianPembelajaran?: string;
   tujuanPembelajaran?: string;
   materiPokok?: string;
   indikatorKetercapaian?: string;
@@ -403,6 +404,7 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
   const body = (rawBody ?? {}) as RequestPayload;
 
   const mataPelajaran = String(body.mataPelajaran ?? '').trim();
+  const capaianPembelajaran = String(body.capaianPembelajaran ?? '').trim();
   const tujuanPembelajaran = String(body.tujuanPembelajaran ?? '').trim();
   const materiPokok = String(body.materiPokok ?? '').trim();
   const indikatorKetercapaian = String(body.indikatorKetercapaian ?? '').trim();
@@ -524,6 +526,7 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
     `- Kelas / Fase: Kelas ${kelas} (${faseKurikulum})`,
     `- Semester: ${semester} (${semester === 1 ? 'Ganjil' : 'Genap'})`,
     `- Jenis Asesmen: ${String(body.jenisAsesmen || 'Asesmen Sumatif Lingkup Materi').trim()}`,
+    ...(capaianPembelajaran ? [`- Capaian Pembelajaran (CP): ${capaianPembelajaran}`] : []),
     `- Tujuan Pembelajaran (TP): ${tujuanPembelajaran}`,
     `- Materi Pokok / Konteks Pembelajaran: ${materiPokok}`,
     `- Indikator Ketercapaian / Bukti Belajar (IKTP): ${indikatorKetercapaian}`,
@@ -820,6 +823,7 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
     mataPelajaran,
     kelas,
     semester,
+    capaianPembelajaran,
     tujuanPembelajaran,
     materiPokok,
     indikatorKetercapaian,

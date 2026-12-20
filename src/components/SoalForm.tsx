@@ -75,9 +75,9 @@ function LogoUploadField({
   };
 
   return (
-    <div className="border border-slate-200 rounded-lg p-2.5 bg-slate-50/70">
+    <div className="border border-sky-100 rounded-xl p-3 bg-sky-50/40 hover:bg-sky-50/70 transition-colors">
       <div className="flex items-center gap-2.5">
-        <div className="h-11 w-11 rounded-md border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
+        <div className="h-11 w-11 rounded-lg border border-sky-200/70 bg-white flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
           {value ? (
             <img
               src={value}
@@ -85,15 +85,15 @@ function LogoUploadField({
               className="h-full w-full object-contain p-1"
             />
           ) : (
-            <ImagePlus className="h-4 w-4 text-slate-400" />
+            <ImagePlus className="h-4 w-4 text-sky-400" />
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-slate-800 truncate">{label}</p>
+          <p className="text-xs font-semibold text-slate-800 truncate">{label}</p>
           <p className="text-[11px] text-slate-500 truncate">{helper}</p>
         </div>
       </div>
-      <div className="flex items-center gap-2 mt-2">
+      <div className="flex items-center gap-2 mt-2.5">
         <input
           ref={inputRef}
           id={id}
@@ -106,7 +106,7 @@ function LogoUploadField({
           type="button"
           disabled={busy}
           onClick={() => inputRef.current?.click()}
-          className="flex-1 h-7 px-2.5 text-[11px] font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+          className="flex-1 h-8 px-2.5 text-[11px] font-semibold rounded-lg border border-sky-200 bg-white hover:bg-sky-50 hover:border-sky-300 text-sky-700 transition-colors cursor-pointer whitespace-nowrap"
         >
           {busy ? 'Memuat...' : value ? 'Ganti Logo' : 'Unggah Logo'}
         </button>
@@ -115,7 +115,7 @@ function LogoUploadField({
             type="button"
             onClick={() => onChange('')}
             aria-label={`Hapus ${label}`}
-            className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:text-red-700 hover:border-red-200 transition-colors cursor-pointer shrink-0"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-700 hover:border-red-200 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -154,7 +154,7 @@ function NumberStepper({
   onChange,
 }: NumberStepperProps) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b border-slate-200/80 last:border-b-0">
+    <div className="flex items-center justify-between gap-4 py-3 border-b border-sky-100/80 last:border-b-0">
       <div className="min-w-0">
         <label htmlFor={id} className="block text-sm font-medium text-slate-900">
           {label}
@@ -167,7 +167,7 @@ function NumberStepper({
           onClick={() => onChange(Math.max(min, value - 1))}
           disabled={value <= min}
           aria-label={`Kurangi jumlah ${label}`}
-          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 hover:border-sky-300 disabled:opacity-35 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
@@ -182,14 +182,14 @@ function NumberStepper({
             if (!Number.isFinite(parsed)) return;
             onChange(Math.max(min, Math.min(max, Math.round(parsed))));
           }}
-          className="h-9 w-12 text-center text-sm font-semibold tabular-nums font-mono rounded-lg border border-slate-200 bg-white text-slate-900"
+          className="h-9 w-12 text-center text-sm font-bold tabular-nums font-mono rounded-lg border border-sky-200/80 bg-sky-50/40 text-sky-950"
         />
         <button
           type="button"
           onClick={() => onChange(Math.min(max, value + 1))}
           disabled={value >= max}
           aria-label={`Tambah jumlah ${label}`}
-          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 hover:border-sky-300 disabled:opacity-35 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -351,95 +351,96 @@ export function SoalForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-slate-200 rounded-xl p-6 sm:p-7 print-hidden"
+      className="bg-white rounded-2xl border border-sky-100 shadow-[0_2px_4px_rgba(15,23,42,0.03),0_12px_32px_-12px_rgba(2,132,199,0.14)] overflow-hidden print-hidden"
     >
-      <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="px-6 sm:px-7 pt-6 pb-5 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/50 border-b border-sky-100/90 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
             Parameter Paket Soal
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Isi komponen kurikulum untuk menghasilkan naskah soal lengkap dalam satu klik.
+          <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+            Lengkapi komponen kurikulum untuk membuat naskah soal lengkap dalam satu klik.
           </p>
         </div>
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-900 px-3 py-1.5 rounded-lg bg-white border border-sky-200/80 hover:bg-sky-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Reset
         </button>
       </div>
 
-      {/* Contoh cepat */}
-      <div className="py-4 border-b border-slate-100">
-        <p className="text-xs font-medium text-slate-600 mb-2">
-          Muat contoh cepat
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          {QUICK_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => handlePresetClick(preset.data)}
-              className="text-left px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-teal-50/60 hover:border-teal-300 transition-colors cursor-pointer"
-            >
-              <div className="text-xs font-semibold text-slate-800 truncate">
-                {preset.label}
-              </div>
-              <div className="text-[11px] text-slate-500 truncate">
-                {preset.sublabel}
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-5 pt-5">
-        {/* Mata Pelajaran */}
-        <div>
-          <label
-            htmlFor="mapel-select"
-            className="block text-sm font-medium text-slate-900 mb-1.5"
-          >
-            Mata Pelajaran
-          </label>
-          <select
-            id="mapel-select"
-            value={isCustomMapel ? 'Lainnya' : value.mataPelajaran}
-            onChange={(e) => handleMapelSelect(e.target.value)}
-            className="w-full h-10 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 hover:border-slate-400 transition-colors"
-          >
-            {MATA_PELAJARAN_SD.map((mapel) => (
-              <option key={mapel} value={mapel}>
-                {mapel}
-              </option>
+      <div className="px-6 sm:px-7 pb-7">
+        {/* Contoh cepat */}
+        <div className="py-4 border-b border-sky-100/80">
+          <p className="text-xs font-semibold text-slate-700 mb-2.5">
+            Muat contoh cepat
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {QUICK_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handlePresetClick(preset.data)}
+                className="text-left px-3.5 py-2.5 rounded-xl border border-slate-200/90 bg-slate-50/50 hover:bg-sky-50/80 hover:border-sky-300 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-150 cursor-pointer"
+              >
+                <div className="text-xs font-bold text-slate-900 truncate">
+                  {preset.label}
+                </div>
+                <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                  {preset.sublabel}
+                </div>
+              </button>
             ))}
-          </select>
-          {isCustomMapel && (
-            <input
-              type="text"
-              value={value.mataPelajaran}
-              onChange={(e) => update('mataPelajaran', e.target.value)}
-              placeholder="Ketik nama mata pelajaran..."
-              className="mt-2 w-full h-10 px-3 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400"
-              required
-            />
-          )}
+          </div>
         </div>
+
+        <div className="space-y-5 pt-5">
+          {/* Mata Pelajaran */}
+          <div>
+            <label
+              htmlFor="mapel-select"
+              className="block text-sm font-semibold text-slate-900 mb-1.5"
+            >
+              Mata Pelajaran
+            </label>
+            <select
+              id="mapel-select"
+              value={isCustomMapel ? 'Lainnya' : value.mataPelajaran}
+              onChange={(e) => handleMapelSelect(e.target.value)}
+              className="w-full h-10 px-3 text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-900 hover:border-sky-300 focus:border-sky-500 transition-colors"
+            >
+              {MATA_PELAJARAN_SD.map((mapel) => (
+                <option key={mapel} value={mapel}>
+                  {mapel}
+                </option>
+              ))}
+            </select>
+            {isCustomMapel && (
+              <input
+                type="text"
+                value={value.mataPelajaran}
+                onChange={(e) => update('mataPelajaran', e.target.value)}
+                placeholder="Ketik nama mata pelajaran..."
+                className="mt-2 w-full h-10 px-3 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 hover:border-sky-300"
+                required
+              />
+            )}
+          </div>
 
         {/* Kelas & Semester */}
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
           <div className="sm:col-span-7">
             <div className="flex items-baseline justify-between mb-1.5">
-              <span className="text-sm font-medium text-slate-900">Kelas</span>
-              <span className="text-xs text-slate-500">
+              <span className="text-sm font-semibold text-slate-900">Kelas</span>
+              <span className="text-xs font-medium text-sky-700">
                 {faseInfo.fase} · {faseInfo.jumlahOpsi} opsi PG
               </span>
             </div>
             <div
-              className="grid grid-cols-6 gap-1 p-1 bg-slate-100 rounded-lg"
+              className="grid grid-cols-6 gap-1 p-1 bg-sky-50/90 border border-sky-100 rounded-xl"
               role="radiogroup"
               aria-label="Pilih Kelas SD"
             >
@@ -452,10 +453,10 @@ export function SoalForm({
                     role="radio"
                     aria-checked={active}
                     onClick={() => update('kelas', k)}
-                    className={`h-8 text-sm font-semibold tabular-nums rounded-md transition-colors cursor-pointer ${
+                    className={`h-8 text-sm font-bold tabular-nums rounded-lg transition-all duration-150 cursor-pointer ${
                       active
-                        ? 'bg-white text-teal-800 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-sky-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-sky-700 hover:bg-white/70'
                     }`}
                   >
                     {k}
@@ -466,11 +467,11 @@ export function SoalForm({
           </div>
 
           <div className="sm:col-span-5">
-            <span className="block text-sm font-medium text-slate-900 mb-1.5">
+            <span className="block text-sm font-semibold text-slate-900 mb-1.5">
               Semester
             </span>
             <div
-              className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg"
+              className="grid grid-cols-2 gap-1 p-1 bg-sky-50/90 border border-sky-100 rounded-xl"
               role="radiogroup"
               aria-label="Pilih Semester"
             >
@@ -486,10 +487,10 @@ export function SoalForm({
                     role="radio"
                     aria-checked={active}
                     onClick={() => update('semester', s.val)}
-                    className={`h-8 text-xs font-semibold whitespace-nowrap rounded-md transition-colors cursor-pointer ${
+                    className={`h-8 text-xs font-bold whitespace-nowrap rounded-lg transition-all duration-150 cursor-pointer ${
                       active
-                        ? 'bg-white text-teal-800 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-sky-600 text-white shadow-sm'
+                        : 'text-slate-600 hover:text-sky-700 hover:bg-white/70'
                     }`}
                   >
                     {s.label}
@@ -500,11 +501,32 @@ export function SoalForm({
           </div>
         </div>
 
+        {/* Capaian Pembelajaran */}
+        <div>
+          <div className="flex items-baseline justify-between mb-1.5">
+            <label
+              htmlFor="capaian-pembelajaran"
+              className="block text-sm font-semibold text-slate-900"
+            >
+              Capaian Pembelajaran (CP)
+            </label>
+            <span className="text-[11px] text-slate-500">Opsional</span>
+          </div>
+          <textarea
+            id="capaian-pembelajaran"
+            rows={4}
+            value={value.capaianPembelajaran ?? ''}
+            onChange={(e) => update('capaianPembelajaran', e.target.value)}
+            placeholder="Contoh: Pada akhir Fase B, peserta didik dapat menunjukkan pemahaman dan intuisi bilangan pada pecahan serta mengenali pecahan senilai menggunakan gambar dan simbol matematika."
+            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 hover:border-sky-300 transition-colors resize-y"
+          />
+        </div>
+
         {/* Tujuan Pembelajaran */}
         <div>
           <label
             htmlFor="tujuan-pembelajaran"
-            className="block text-sm font-medium text-slate-900 mb-1.5"
+            className="block text-sm font-semibold text-slate-900 mb-1.5"
           >
             Tujuan Pembelajaran (TP)
           </label>
@@ -514,7 +536,7 @@ export function SoalForm({
             value={value.tujuanPembelajaran}
             onChange={(e) => update('tujuanPembelajaran', e.target.value)}
             placeholder="Contoh: Peserta didik dapat membandingkan pecahan sederhana dan menentukan pecahan senilai melalui konteks sehari-hari."
-            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
+            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 hover:border-sky-300 transition-colors resize-y"
             required
           />
         </div>
@@ -523,7 +545,7 @@ export function SoalForm({
         <div>
           <label
             htmlFor="materi-pokok"
-            className="block text-sm font-medium text-slate-900 mb-1.5"
+            className="block text-sm font-semibold text-slate-900 mb-1.5"
           >
             Materi Pokok atau Konteks Pembelajaran
           </label>
@@ -533,7 +555,7 @@ export function SoalForm({
             value={value.materiPokok}
             onChange={(e) => update('materiPokok', e.target.value)}
             placeholder="Contoh: Pecahan senilai dan pembagian makanan di kantin sekolah."
-            className="w-full min-h-[84px] px-3.5 py-3 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
+            className="w-full min-h-[84px] px-3.5 py-3 text-sm leading-relaxed rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 hover:border-sky-300 transition-colors resize-y"
             required
           />
         </div>
@@ -542,7 +564,7 @@ export function SoalForm({
         <div>
           <label
             htmlFor="indikator-ketercapaian"
-            className="block text-sm font-medium text-slate-900 mb-1.5"
+            className="block text-sm font-semibold text-slate-900 mb-1.5"
           >
             Indikator Ketercapaian / Bukti Belajar
           </label>
@@ -552,24 +574,24 @@ export function SoalForm({
             value={value.indikatorKetercapaian}
             onChange={(e) => update('indikatorKetercapaian', e.target.value)}
             placeholder="Contoh: Menentukan pecahan senilai, membandingkan dua pecahan dengan tanda >, <, atau =, dan menyelesaikan soal cerita."
-            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-lg border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 resize-y"
+            className="w-full min-h-[112px] px-3.5 py-3 text-sm leading-relaxed rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 hover:border-sky-300 transition-colors resize-y"
             required
           />
         </div>
 
         {/* Bentuk & Jumlah Soal */}
-        <div className="pt-2 border-t border-slate-200">
+        <div className="pt-4 border-t border-sky-100">
           <div className="flex items-baseline justify-between mb-2">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900">
               Bentuk dan Jumlah Soal
             </h2>
-            <span className="text-xs text-slate-500 tabular-nums">
+            <span className="text-xs font-medium text-sky-700 tabular-nums">
               {totalSoal} butir · skor maks {estimasiSkor}
             </span>
           </div>
 
           {/* Stimulus */}
-          <div className="py-3 border-b border-slate-200/80">
+          <div className="py-3 border-b border-sky-100/80">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <label
@@ -587,7 +609,7 @@ export function SoalForm({
                 type="checkbox"
                 checked={value.sertakanStimulus}
                 onChange={(e) => update('sertakanStimulus', e.target.checked)}
-                className="h-4.5 w-4.5 accent-teal-700 rounded cursor-pointer shrink-0"
+                className="h-4.5 w-4.5 accent-sky-600 rounded cursor-pointer shrink-0"
               />
             </div>
 
@@ -596,7 +618,7 @@ export function SoalForm({
                 <div className="sm:col-span-8">
                   <label
                     htmlFor="gaya-stimulus"
-                    className="block text-xs text-slate-600 mb-1"
+                    className="block text-xs font-medium text-slate-600 mb-1"
                   >
                     Bentuk Stimulus
                   </label>
@@ -606,7 +628,7 @@ export function SoalForm({
                     onChange={(e) =>
                       update('gayaStimulus', e.target.value as GayaStimulus)
                     }
-                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+                    className="w-full h-9 px-2.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 hover:border-sky-300"
                   >
                     {GAYA_STIMULUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -618,7 +640,7 @@ export function SoalForm({
                 <div className="sm:col-span-4">
                   <label
                     htmlFor="jumlah-stimulus"
-                    className="block text-xs text-slate-600 mb-1"
+                    className="block text-xs font-medium text-slate-600 mb-1"
                   >
                     Jumlah
                   </label>
@@ -628,7 +650,7 @@ export function SoalForm({
                     onChange={(e) =>
                       update('jumlahStimulus', Number(e.target.value))
                     }
-                    className="w-full h-9 px-2.5 text-xs tabular-nums rounded-lg border border-slate-300 bg-white text-slate-900"
+                    className="w-full h-9 px-2.5 text-xs tabular-nums rounded-lg border border-slate-200 bg-white text-slate-900 hover:border-sky-300"
                   >
                     <option value={1}>1 teks</option>
                     <option value={2}>2 teks</option>
@@ -682,17 +704,17 @@ export function SoalForm({
         </div>
 
         {/* Gambar Pendukung Soal (Multimodal AI) */}
-        <div className="pt-3 border-t border-slate-200">
-          <div className="flex items-start justify-between gap-3 mb-2">
+        <div className="pt-4 border-t border-sky-100">
+          <div className="flex items-start justify-between gap-3 mb-2.5">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-bold text-slate-900">
                 Gambar Pendukung Soal (Opsional)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
                 Unggah gambar agar pertanyaan yang dibuat AI menyesuaikan isi gambar, lalu tentukan bagian dan jumlah soal yang memakainya.
               </p>
             </div>
-            <span className="text-xs text-slate-500 tabular-nums shrink-0 pt-0.5">
+            <span className="text-xs font-medium text-sky-700 tabular-nums shrink-0 pt-0.5">
               {gambarList.length}/{MAX_FORM_IMAGES}
             </span>
           </div>
@@ -720,7 +742,7 @@ export function SoalForm({
                 return (
                   <div
                     key={item.id}
-                    className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2.5"
+                    className="p-3 rounded-xl border border-sky-100 bg-sky-50/40 space-y-2.5"
                   >
                     <div className="flex items-start gap-3">
                       <div className="h-14 w-16 rounded-md border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center">
@@ -860,9 +882,9 @@ export function SoalForm({
               type="button"
               disabled={uploadingQuestionImage}
               onClick={() => questionImageInputRef.current?.click()}
-              className="w-full h-9 inline-flex items-center justify-center gap-2 px-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/50 hover:bg-teal-50/50 hover:border-teal-400 text-xs font-medium text-slate-700 hover:text-teal-800 transition-colors cursor-pointer"
+              className="w-full h-10 inline-flex items-center justify-center gap-2 px-3 rounded-xl border border-dashed border-sky-300 bg-sky-50/50 hover:bg-sky-100/70 hover:border-sky-400 text-xs font-semibold text-sky-700 hover:text-sky-800 transition-colors cursor-pointer"
             >
-              <ImagePlus className="h-3.5 w-3.5" />
+              <ImagePlus className="h-4 w-4" />
               {uploadingQuestionImage
                 ? 'Memproses gambar...'
                 : gambarList.length === 0
@@ -877,24 +899,24 @@ export function SoalForm({
         </div>
 
         {/* Pengaturan Naskah Opsional */}
-        <div className="pt-2 border-t border-slate-200">
+        <div className="pt-3 border-t border-sky-100">
           <button
             type="button"
             onClick={() => setShowAdvanced((prev) => !prev)}
-            className="w-full flex items-center justify-between py-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
+            className="w-full flex items-center justify-between py-2 text-sm font-semibold text-slate-700 hover:text-sky-700 transition-colors cursor-pointer"
           >
             <span>
               Pengaturan kop naskah &amp; tingkat kesulitan
               {jumlahLogo > 0 && (
-                <span className="ml-1.5 text-xs font-normal text-teal-700">
+                <span className="ml-1.5 text-xs font-medium text-sky-600">
                   · {jumlahLogo} logo
                 </span>
               )}
             </span>
             {showAdvanced ? (
-              <ChevronUp className="h-4 w-4 text-slate-500" />
+              <ChevronUp className="h-4 w-4 text-sky-600" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-slate-500" />
+              <ChevronDown className="h-4 w-4 text-slate-400" />
             )}
           </button>
 
@@ -1102,7 +1124,7 @@ export function SoalForm({
           <button
             type="submit"
             disabled={isLoading || !isFormComplete}
-            className="w-full h-11 inline-flex items-center justify-center gap-2 px-5 rounded-lg bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full h-12 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-gradient-to-r from-sky-600 via-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none disabled:cursor-not-allowed text-white text-sm font-bold shadow-[0_8px_22px_-6px_rgba(2,132,199,0.55)] hover:-translate-y-0.5 transition-all duration-150 cursor-pointer whitespace-nowrap"
           >
             {isLoading ? (
               <>
@@ -1113,9 +1135,10 @@ export function SoalForm({
               'Buat Paket Soal'
             )}
           </button>
-          <p className="text-[11px] text-slate-500 text-center mt-2">
+          <p className="text-[11px] text-slate-500 text-center mt-2.5">
             Menghasilkan stimulus, soal, kisi-kisi, kunci jawaban, dan pembahasan sekaligus.
           </p>
+        </div>
         </div>
       </div>
     </form>

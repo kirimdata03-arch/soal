@@ -13,7 +13,11 @@
   }
 
   body {
-    background-color: #f8fafc;
+    background-color: #f4f9fd;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(186, 230, 253, 0.55), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 90% 0%, rgba(153, 246, 228, 0.42), transparent 60%);
+    background-attachment: fixed;
     color: #0f172a;
   }
 }
@@ -21,8 +25,46 @@
 /* Smooth focus-visible accessibility ring */
 @layer base {
   :where(button, a, input, select, textarea):focus-visible {
-    outline: 2px solid #0f766e;
+    outline: 2px solid #0284c7;
     outline-offset: 2px;
+  }
+}
+
+/* Refined thin scrollbar for sticky form panel */
+.studio-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(14, 165, 233, 0.25) transparent;
+}
+
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(14, 165, 233, 0.28);
+  border-radius: 9999px;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(2, 132, 199, 0.45);
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -36,6 +78,7 @@
   html,
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
     margin: 0 !important;
     padding: 0 !important;

@@ -42,17 +42,17 @@ export function HistoryDrawer({
       aria-label="Riwayat Paket Soal"
     >
       <div
-        className="fixed inset-0 bg-slate-900/35 transition-opacity"
+        className="fixed inset-0 bg-sky-950/25 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="relative z-10 w-full max-w-md bg-white h-full border-l border-slate-200 flex flex-col">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+      <aside className="relative z-10 w-full max-w-md bg-white h-full border-l border-sky-100 shadow-[0_0_40px_rgba(12,74,110,0.16)] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-br from-sky-50/90 via-white to-teal-50/50 border-b border-sky-100">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Riwayat Paket Soal
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+            <p className="text-xs text-sky-700 mt-0.5 tabular-nums font-medium">
               {items.length} paket tersimpan di peramban ini
             </p>
           </div>
@@ -60,16 +60,16 @@ export function HistoryDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup riwayat"
-            className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-sky-700 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
+        <div className="flex-1 overflow-y-auto studio-scroll divide-y divide-sky-100/80">
           {items.length === 0 ? (
-            <div className="px-6 py-12 text-center">
-              <p className="text-sm font-medium text-slate-700">
+            <div className="px-6 py-14 text-center">
+              <p className="text-sm font-semibold text-slate-800">
                 Belum ada riwayat tersimpan
               </p>
               <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
@@ -86,8 +86,8 @@ export function HistoryDrawer({
               return (
                 <div
                   key={item.id}
-                  className={`px-5 py-4 flex items-start justify-between gap-3 transition-colors ${
-                    isActive ? 'bg-teal-50/50' : 'hover:bg-slate-50'
+                  className={`px-6 py-4 flex items-start justify-between gap-3 transition-colors ${
+                    isActive ? 'bg-sky-50/80' : 'hover:bg-sky-50/40'
                   }`}
                 >
                   <button
@@ -98,7 +98,7 @@ export function HistoryDrawer({
                     }}
                     className="flex-1 text-left min-w-0 cursor-pointer"
                   >
-                    <p className="text-sm font-semibold text-slate-900 truncate">
+                    <p className="text-sm font-bold text-slate-900 truncate">
                       {item.input.mataPelajaran} · Kelas {item.input.kelas}
                     </p>
                     <p className="text-xs text-slate-600 mt-0.5 line-clamp-2 leading-relaxed">

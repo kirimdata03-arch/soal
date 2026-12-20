@@ -35,6 +35,7 @@ export interface SoalRequestInput {
   mataPelajaran: string;
   kelas: number; // 1 - 6
   semester: 1 | 2;
+  capaianPembelajaran?: string;
   tujuanPembelajaran: string;
   materiPokok: string;
   indikatorKetercapaian: string;

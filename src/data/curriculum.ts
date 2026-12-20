@@ -82,6 +82,7 @@ export const DEFAULT_SOAL_INPUT: SoalRequestInput = {
   mataPelajaran: 'Matematika',
   kelas: 4,
   semester: 1,
+  capaianPembelajaran: '',
   tujuanPembelajaran: '',
   materiPokok: '',
   indikatorKetercapaian: '',
@@ -119,6 +120,8 @@ export const QUICK_PRESETS: SoalPreset[] = [
       mataPelajaran: 'Matematika',
       kelas: 4,
       semester: 1,
+      capaianPembelajaran:
+        'Pada akhir Fase B, peserta didik dapat menunjukkan pemahaman dan intuisi bilangan (number sense) pada pecahan dengan pembilang satu dan penyebut yang sama, serta mengenali pecahan senilai menggunakan gambar dan simbol matematika.',
       tujuanPembelajaran:
         'Peserta didik dapat membandingkan dan mengurutkan antar-pecahan dengan pembilang satu dan antar-pecahan dengan penyebut yang sama, serta mengenali pecahan senilai.',
       materiPokok: 'Pecahan senilai dan membandingkan pecahan dalam pembagian makanan di kantin atau rumah.',
@@ -141,6 +144,8 @@ export const QUICK_PRESETS: SoalPreset[] = [
       mataPelajaran: 'Ilmu Pengetahuan Alam dan Sosial (IPAS)',
       kelas: 5,
       semester: 1,
+      capaianPembelajaran:
+        'Pada akhir Fase C, peserta didik menyelidiki bagaimana hubungan saling ketergantungan antarkomponen biotik dan abiotik dapat memengaruhi kestabilan suatu ekosistem di lingkungan sekitarnya.',
       tujuanPembelajaran:
         'Peserta didik mampu menyelidiki hubungan saling ketergantungan antarkomponen biotik dan abiotik dalam ekosistem melalui rantai makanan dan jaring-jaring makanan.',
       materiPokok: 'Ekosistem sawah dan kebun: peran produsen, konsumen tingkat I–III, dan pengurai.',
@@ -163,6 +168,8 @@ export const QUICK_PRESETS: SoalPreset[] = [
       mataPelajaran: 'Bahasa Indonesia',
       kelas: 2,
       semester: 1,
+      capaianPembelajaran:
+        'Pada akhir Fase A, peserta didik mampu membaca kata-kata yang dikenalinya sehari-hari dengan fasih, memahami informasi dari bacaan dan tayangan tentang diri dan lingkungan, serta menulis kalimat sederhana dengan tanda baca dasar.',
       tujuanPembelajaran:
         'Peserta didik mampu memahami informasi pokok dari bacaan pendek, mengenali perasaan tokoh, serta menulis kalimat sederhana menggunakan huruf kapital dan tanda titik.',
       materiPokok: 'Membaca cerita pendek bertema kerja sama menjaga kebersihan kamar dan ruang kelas.',
@@ -185,6 +192,8 @@ export const QUICK_PRESETS: SoalPreset[] = [
       mataPelajaran: 'Pendidikan Pancasila (PPKn)',
       kelas: 6,
       semester: 2,
+      capaianPembelajaran:
+        'Pada akhir Fase C, peserta didik mampu memahami dan menyajikan hubungan antarsila dalam Pancasila sebagai suatu kesatuan yang utuh serta mengamalkan nilai-nilai Pancasila dalam kehidupan keluarga, sekolah, dan masyarakat.',
       tujuanPembelajaran:
         'Peserta didik dapat mengidentifikasi bentuk penerapan nilai-nilai Pancasila dalam kehidupan bermasyarakat serta memahami makna musyawarah untuk mufakat.',
       materiPokok: 'Penerapan sila ke-1 sampai ke-5 Pancasila dalam kegiatan gotong royong dan pemilihan ketua kelas.',
