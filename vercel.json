@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/generate-soal.ts": {
+      "maxDuration": 60
+    }
+  }
+}
