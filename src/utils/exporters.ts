@@ -1,4 +1,4 @@
-import type { GeneratedSoalPackage } from '../types/soal';
+import type { GeneratedSoalPackage, QuestionImage } from '../types/soal';
 
 const HISTORY_STORAGE_KEY = 'rakitsoal_sd_history_v1';
 const MAX_HISTORY_ITEMS = 25;
@@ -118,6 +118,27 @@ export function formatPackageAsText(pkg: GeneratedSoalPackage): string {
   return lines.join('\n');
 }
 
+function getWordImageWidth(img: QuestionImage): number {
+  if (img.position === 'samping') {
+    if (img.size === 'kecil') return 115;
+    if (img.size === 'besar') return 220;
+    return 165;
+  }
+  if (img.size === 'kecil') return 150;
+  if (img.size === 'besar') return 380;
+  return 250;
+}
+
+function renderWordImageTag(img: QuestionImage): string {
+  const width = getWordImageWidth(img);
+  const safeSrc = img.dataUrl.startsWith('data:image/') ? img.dataUrl : '';
+  if (!safeSrc) return '';
+  const captionHtml = img.caption
+    ? `<p style="margin:3px 0 0 0;font-size:9pt;font-style:italic;color:#475569;">${escapeHtml(img.caption)}</p>`
+    : '';
+  return `<div style="margin:4px 0;"><img src="${safeSrc}" width="${width}" alt="${escapeHtml(img.caption || 'Gambar soal')}" style="max-width:100%;height:auto;border:1px solid #cbd5e1;" />${captionHtml}</div>`;
+}
+
 export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   const { input } = pkg;
 
@@ -151,45 +172,61 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
               </tbody>
             </table>`
           : '';
+      const imgTag = s.gambar ? renderWordImageTag(s.gambar) : '';
+      const contentHtml =
+        s.gambar?.position === 'samping'
+          ? `<table style="width:100%;border-collapse:collapse;"><tr><td style="vertical-align:top;padding-right:12px;"><p style="margin:0;white-space:pre-line;line-height:1.5;">${escapeHtml(s.isi)}</p></td><td style="vertical-align:top;width:${getWordImageWidth(s.gambar) + 12}px;">${imgTag}</td></tr></table>`
+          : `${s.gambar?.position === 'atas' ? imgTag : ''}<p style="margin:0;white-space:pre-line;line-height:1.5;">${escapeHtml(s.isi)}</p>${s.gambar?.position === 'bawah' ? imgTag : ''}`;
+
       return `<div style="border:1px solid #64748b;background:#f8fafc;padding:10px 14px;margin:10px 0;">
         <p style="margin:0 0 4px 0;font-weight:bold;font-size:10.5pt;">Stimulus ${idx + 1} (${escapeHtml(s.id)}): ${escapeHtml(s.judul)} — <i>${escapeHtml(s.jenis)}</i></p>
-        <p style="margin:0;white-space:pre-line;line-height:1.5;">${escapeHtml(s.isi)}</p>
+        ${contentHtml}
         ${tableHtml}
       </div>`;
     })
     .join('');
 
   const pgHtml = pkg.pilihanGanda
-    .map(
-      (q) => `<div style="margin-bottom:10px;">
-        <p style="margin:0 0 4px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>
-        <table style="border-collapse:collapse;margin-left:18px;width:95%;">
+    .map((q) => {
+      const optionsHtml = `<table style="border-collapse:collapse;margin-left:18px;width:95%;">
           ${q.opsi
             .map(
               (o) =>
                 `<tr><td style="width:24px;vertical-align:top;padding:1px 0;">${escapeHtml(o.huruf)}.</td><td style="padding:1px 0;">${escapeHtml(o.teks)}</td></tr>`,
             )
             .join('')}
-        </table>
-      </div>`,
-    )
+        </table>`;
+      const imgTag = q.gambar ? renderWordImageTag(q.gambar) : '';
+      const stemHtml = `<p style="margin:0 0 4px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>`;
+
+      if (q.gambar?.position === 'samping') {
+        return `<table style="width:100%;border-collapse:collapse;margin-bottom:10px;"><tr><td style="vertical-align:top;padding-right:12px;">${stemHtml}${optionsHtml}</td><td style="vertical-align:top;width:${getWordImageWidth(q.gambar) + 12}px;">${imgTag}</td></tr></table>`;
+      }
+      return `<div style="margin-bottom:10px;">${q.gambar?.position === 'atas' ? `<div style="margin-left:18px;">${imgTag}</div>` : ''}${stemHtml}${q.gambar?.position === 'bawah' ? `<div style="margin-left:18px;">${imgTag}</div>` : ''}${optionsHtml}</div>`;
+    })
     .join('');
 
   const isianHtml = pkg.isianSingkat
-    .map(
-      (q) =>
-        `<p style="margin:0 0 10px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>`,
-    )
+    .map((q) => {
+      const imgTag = q.gambar ? renderWordImageTag(q.gambar) : '';
+      const stemHtml = `<p style="margin:0 0 10px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>`;
+      if (q.gambar?.position === 'samping') {
+        return `<table style="width:100%;border-collapse:collapse;margin-bottom:10px;"><tr><td style="vertical-align:top;padding-right:12px;">${stemHtml}</td><td style="vertical-align:top;width:${getWordImageWidth(q.gambar) + 12}px;">${imgTag}</td></tr></table>`;
+      }
+      return `<div style="margin-bottom:10px;">${q.gambar?.position === 'atas' ? `<div style="margin-left:18px;">${imgTag}</div>` : ''}${stemHtml}${q.gambar?.position === 'bawah' ? `<div style="margin-left:18px;">${imgTag}</div>` : ''}</div>`;
+    })
     .join('');
 
   const uraianHtml = pkg.uraian
-    .map(
-      (q) => `<div style="margin-bottom:14px;">
-        <p style="margin:0 0 6px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>
-        <p style="margin:0;color:#64748b;">Jawab: ________________________________________________________________________</p>
-        <p style="margin:6px 0 0 0;color:#64748b;">_______________________________________________________________________________</p>
-      </div>`,
-    )
+    .map((q) => {
+      const imgTag = q.gambar ? renderWordImageTag(q.gambar) : '';
+      const stemHtml = `<p style="margin:0 0 6px 0;"><b>${q.nomor}.</b> ${q.stimulusId ? `<i>(Perhatikan ${escapeHtml(q.stimulusId)})</i> ` : ''}${escapeHtml(q.pertanyaan)}</p>`;
+      const linesHtml = `<p style="margin:0;color:#64748b;">Jawab: ________________________________________________________________________</p><p style="margin:6px 0 0 0;color:#64748b;">_______________________________________________________________________________</p>`;
+      if (q.gambar?.position === 'samping') {
+        return `<table style="width:100%;border-collapse:collapse;margin-bottom:14px;"><tr><td style="vertical-align:top;padding-right:12px;">${stemHtml}${linesHtml}</td><td style="vertical-align:top;width:${getWordImageWidth(q.gambar) + 12}px;">${imgTag}</td></tr></table>`;
+      }
+      return `<div style="margin-bottom:14px;">${q.gambar?.position === 'atas' ? `<div style="margin-left:18px;">${imgTag}</div>` : ''}${stemHtml}${q.gambar?.position === 'bawah' ? `<div style="margin-left:18px;">${imgTag}</div>` : ''}${linesHtml}</div>`;
+    })
     .join('');
 
   const kisiHtml = `<table style="width:100%;border-collapse:collapse;font-size:9.5pt;">
@@ -242,6 +279,34 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
     ),
   ].join('');
 
+  const logoPemHtml =
+    input.logoPemerintah && input.logoPemerintah.startsWith('data:image/')
+      ? `<img src="${input.logoPemerintah}" width="66" alt="Logo Pemerintah" style="height:auto;max-height:66px;" />`
+      : '';
+  const logoSekHtml =
+    input.logoSekolah && input.logoSekolah.startsWith('data:image/')
+      ? `<img src="${input.logoSekolah}" width="66" alt="Logo Sekolah" style="height:auto;max-height:66px;" />`
+      : '';
+
+  const kopHeaderHtml =
+    logoPemHtml || logoSekHtml
+      ? `<table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
+          <tr>
+            <td style="width:78px;text-align:center;vertical-align:middle;">${logoPemHtml}</td>
+            <td style="text-align:center;vertical-align:middle;">
+              ${input.namaInstansi ? `<p style="margin:0;font-weight:bold;font-size:10.5pt;text-transform:uppercase;">${escapeHtml(input.namaInstansi)}</p>` : ''}
+              ${input.namaSekolah ? `<p style="margin:0;font-weight:bold;font-size:12pt;">${escapeHtml(input.namaSekolah.toUpperCase())}</p>` : ''}
+              ${input.alamatSekolah ? `<p style="margin:2px 0 0 0;font-size:9pt;color:#475569;">${escapeHtml(input.alamatSekolah)}</p>` : ''}
+              <h1 style="margin:6px 0 0 0;">${escapeHtml(pkg.judulAsesmen.toUpperCase())}</h1>
+            </td>
+            <td style="width:78px;text-align:center;vertical-align:middle;">${logoSekHtml}</td>
+          </tr>
+        </table>`
+      : `${input.namaInstansi ? `<p style="text-align:center;font-weight:bold;font-size:10.5pt;margin:0;text-transform:uppercase;">${escapeHtml(input.namaInstansi)}</p>` : ''}
+        ${input.namaSekolah ? `<p style="text-align:center;font-weight:bold;font-size:12pt;margin:0;">${escapeHtml(input.namaSekolah.toUpperCase())}</p>` : ''}
+        ${input.alamatSekolah ? `<p style="text-align:center;font-size:9pt;color:#475569;margin:2px 0 4px 0;">${escapeHtml(input.alamatSekolah)}</p>` : ''}
+        <h1>${escapeHtml(pkg.judulAsesmen.toUpperCase())}</h1>`;
+
   const htmlDocument = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="id">
 <head>
@@ -249,13 +314,12 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   <title>${escapeHtml(pkg.judulAsesmen)}</title>
   <style>
     body { font-family: "Times New Roman", serif; font-size: 11pt; color: #0f172a; line-height: 1.45; }
-    h1 { font-size: 14pt; margin: 0 0 4px 0; text-align: center; }
+    h1 { font-size: 13.5pt; margin: 0 0 4px 0; text-align: center; }
     h2 { font-size: 12pt; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   </style>
 </head>
 <body>
-  ${input.namaSekolah ? `<p style="text-align:center;font-weight:bold;font-size:12pt;margin:0;">${escapeHtml(input.namaSekolah.toUpperCase())}</p>` : ''}
-  <h1>${escapeHtml(pkg.judulAsesmen.toUpperCase())}</h1>
+  ${kopHeaderHtml}
   <table style="width:100%;border-top:2px solid #0f172a;border-bottom:1px solid #0f172a;margin:8px 0 12px 0;padding:4px 0;font-size:10pt;">
     <tr>
       <td><b>Mata Pelajaran:</b> ${escapeHtml(input.mataPelajaran)}</td>

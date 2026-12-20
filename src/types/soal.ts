@@ -6,6 +6,17 @@ export type GayaStimulus =
   | 'tabel'
   | 'percakapan';
 
+export type ImagePosition = 'atas' | 'samping' | 'bawah';
+export type ImageSize = 'kecil' | 'sedang' | 'besar';
+
+export interface QuestionImage {
+  dataUrl: string;
+  position: ImagePosition;
+  size: ImageSize;
+  caption?: string;
+  aspectRatio?: number;
+}
+
 export interface SoalRequestInput {
   mataPelajaran: string;
   kelas: number; // 1 - 6
@@ -20,7 +31,11 @@ export interface SoalRequestInput {
   jumlahIsianSingkat: number;
   jumlahUraian: number;
   tingkatKesulitan: LevelKesulitan;
+  namaInstansi: string;
   namaSekolah: string;
+  alamatSekolah: string;
+  logoPemerintah: string;
+  logoSekolah: string;
   namaGuru: string;
   alokasiWaktu: string;
   tahunAjaran: string;
@@ -32,6 +47,7 @@ export interface StimulusItem {
   judul: string;
   jenis: string;
   isi: string;
+  gambar?: QuestionImage;
   tabelData?: {
     headers: string[];
     rows: string[][];
@@ -43,6 +59,7 @@ export interface PilihanGandaItem {
   nomor: number;
   stimulusId?: string;
   pertanyaan: string;
+  gambar?: QuestionImage;
   opsi: {
     huruf: string;
     teks: string;
@@ -58,6 +75,7 @@ export interface IsianSingkatItem {
   nomor: number;
   stimulusId?: string;
   pertanyaan: string;
+  gambar?: QuestionImage;
   kunciJawaban: string;
   alternatifJawaban?: string;
   pembahasan: string;
@@ -70,6 +88,7 @@ export interface UraianItem {
   nomor: number;
   stimulusId?: string;
   pertanyaan: string;
+  gambar?: QuestionImage;
   kunciJawaban: string;
   rubrikPenskoran: {
     kriteria: string;

@@ -26,7 +26,9 @@ interface RequestPayload {
   jumlahIsianSingkat?: number;
   jumlahUraian?: number;
   tingkatKesulitan?: string;
+  namaInstansi?: string;
   namaSekolah?: string;
+  alamatSekolah?: string;
   namaGuru?: string;
   alokasiWaktu?: string;
   tahunAjaran?: string;
@@ -668,7 +670,11 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
     jumlahIsianSingkat,
     jumlahUraian,
     tingkatKesulitan,
+    namaInstansi: String(body.namaInstansi ?? '').trim(),
     namaSekolah: String(body.namaSekolah ?? '').trim(),
+    alamatSekolah: String(body.alamatSekolah ?? '').trim(),
+    logoPemerintah: '',
+    logoSekolah: '',
     namaGuru: String(body.namaGuru ?? '').trim(),
     alokasiWaktu: String(body.alokasiWaktu ?? '').trim() || '60 Menit',
     tahunAjaran: String(body.tahunAjaran ?? '').trim() || '2026/2027',

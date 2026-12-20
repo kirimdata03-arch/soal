@@ -15,6 +15,7 @@ import {
   loadHistory,
   savePackageToHistory,
 } from './utils/exporters';
+import { loadKopSettings, saveKopSettings } from './utils/imageHelper';
 
 export default function App() {
   const [formInput, setFormInput] = useState<SoalRequestInput>(DEFAULT_SOAL_INPUT);
@@ -33,7 +34,63 @@ export default function App() {
 
   useEffect(() => {
     setHistory(loadHistory());
+    const savedKop = loadKopSettings();
+    if (Object.keys(savedKop).length > 0) {
+      setFormInput((prev) => ({
+        ...prev,
+        namaInstansi: savedKop.namaInstansi ?? prev.namaInstansi,
+        namaSekolah: savedKop.namaSekolah || prev.namaSekolah,
+        alamatSekolah: savedKop.alamatSekolah ?? prev.alamatSekolah,
+        logoPemerintah: savedKop.logoPemerintah ?? prev.logoPemerintah,
+        logoSekolah: savedKop.logoSekolah ?? prev.logoSekolah,
+        namaGuru: savedKop.namaGuru ?? prev.namaGuru,
+        tahunAjaran: savedKop.tahunAjaran || prev.tahunAjaran,
+      }));
+    }
   }, []);
+
+  const handleFormChange = (next: SoalRequestInput) => {
+    setFormInput(next);
+    const kopChanged =
+      next.namaInstansi !== formInput.namaInstansi ||
+      next.namaSekolah !== formInput.namaSekolah ||
+      next.alamatSekolah !== formInput.alamatSekolah ||
+      next.logoPemerintah !== formInput.logoPemerintah ||
+      next.logoSekolah !== formInput.logoSekolah ||
+      next.namaGuru !== formInput.namaGuru ||
+      next.alokasiWaktu !== formInput.alokasiWaktu ||
+      next.tahunAjaran !== formInput.tahunAjaran;
+
+    if (kopChanged) {
+      saveKopSettings({
+        namaInstansi: next.namaInstansi,
+        namaSekolah: next.namaSekolah,
+        alamatSekolah: next.alamatSekolah,
+        logoPemerintah: next.logoPemerintah,
+        logoSekolah: next.logoSekolah,
+        namaGuru: next.namaGuru,
+        tahunAjaran: next.tahunAjaran,
+      });
+      if (currentPackage) {
+        const synced: GeneratedSoalPackage = {
+          ...currentPackage,
+          input: {
+            ...currentPackage.input,
+            namaInstansi: next.namaInstansi,
+            namaSekolah: next.namaSekolah,
+            alamatSekolah: next.alamatSekolah,
+            logoPemerintah: next.logoPemerintah,
+            logoSekolah: next.logoSekolah,
+            namaGuru: next.namaGuru,
+            alokasiWaktu: next.alokasiWaktu,
+            tahunAjaran: next.tahunAjaran,
+          },
+        };
+        setCurrentPackage(synced);
+        setHistory(savePackageToHistory(synced));
+      }
+    }
+  };
 
   const showToast = (message: string) => {
     setToast(message);
@@ -51,10 +108,15 @@ export default function App() {
     }
 
     try {
+      const apiPayload = {
+        ...formInput,
+        logoPemerintah: undefined,
+        logoSekolah: undefined,
+      };
       const response = await fetch('/api/generate-soal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formInput),
+        body: JSON.stringify(apiPayload),
       });
 
       const data = await response.json().catch(() => null);
@@ -65,7 +127,18 @@ export default function App() {
         );
       }
 
-      const generated = data as GeneratedSoalPackage;
+      const rawGenerated = data as GeneratedSoalPackage;
+      const generated: GeneratedSoalPackage = {
+        ...rawGenerated,
+        input: {
+          ...rawGenerated.input,
+          namaInstansi: formInput.namaInstansi,
+          namaSekolah: formInput.namaSekolah,
+          alamatSekolah: formInput.alamatSekolah,
+          logoPemerintah: formInput.logoPemerintah,
+          logoSekolah: formInput.logoSekolah,
+        },
+      };
       setCurrentPackage(generated);
       setActiveTab('naskah');
       const updatedHistory = savePackageToHistory(generated);
@@ -83,7 +156,16 @@ export default function App() {
   };
 
   const handleReset = () => {
-    setFormInput(DEFAULT_SOAL_INPUT);
+    setFormInput({
+      ...DEFAULT_SOAL_INPUT,
+      namaInstansi: formInput.namaInstansi,
+      namaSekolah: formInput.namaSekolah,
+      alamatSekolah: formInput.alamatSekolah,
+      logoPemerintah: formInput.logoPemerintah,
+      logoSekolah: formInput.logoSekolah,
+      namaGuru: formInput.namaGuru,
+      tahunAjaran: formInput.tahunAjaran,
+    });
     setErrorMessage(null);
   };
 
@@ -113,15 +195,24 @@ export default function App() {
     window.print();
   };
 
-  const handleUpdatePackage = (updated: GeneratedSoalPackage) => {
+  const handleUpdatePackage = (updated: GeneratedSoalPackage, silent = false) => {
     setCurrentPackage(updated);
     setHistory(savePackageToHistory(updated));
-    showToast('Perubahan butir soal disimpan.');
+    if (!silent) {
+      showToast('Perubahan butir soal disimpan.');
+    }
   };
 
   const handleSelectHistory = (pkg: GeneratedSoalPackage) => {
     setCurrentPackage(pkg);
-    setFormInput(pkg.input);
+    setFormInput({
+      ...DEFAULT_SOAL_INPUT,
+      ...pkg.input,
+      namaInstansi: pkg.input.namaInstansi ?? '',
+      alamatSekolah: pkg.input.alamatSekolah ?? '',
+      logoPemerintah: pkg.input.logoPemerintah ?? '',
+      logoSekolah: pkg.input.logoSekolah ?? '',
+    });
     setErrorMessage(null);
     setActiveTab('naskah');
     if (viewerRef.current) {
@@ -225,7 +316,7 @@ export default function App() {
           >
             <SoalForm
               value={formInput}
-              onChange={setFormInput}
+              onChange={handleFormChange}
               onSubmit={handleGenerate}
               onReset={handleReset}
               isLoading={isLoading}

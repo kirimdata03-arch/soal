@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
+  ImagePlus,
   Loader2,
   Minus,
   Plus,
   RotateCcw,
+  Trash2,
 } from 'lucide-react';
 import {
   GAYA_STIMULUS_OPTIONS,
@@ -16,6 +18,93 @@ import {
   getFaseInfo,
 } from '../data/curriculum';
 import type { GayaStimulus, LevelKesulitan, SoalRequestInput } from '../types/soal';
+import { processLogoFile } from '../utils/imageHelper';
+
+interface LogoUploadFieldProps {
+  id: string;
+  label: string;
+  helper: string;
+  value: string;
+  onChange: (dataUrl: string) => void;
+  onError: (msg: string) => void;
+}
+
+function LogoUploadField({
+  id,
+  label,
+  helper,
+  value,
+  onChange,
+  onError,
+}: LogoUploadFieldProps) {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBusy(true);
+    try {
+      const dataUrl = await processLogoFile(file);
+      onChange(dataUrl);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Gagal memuat logo.');
+    } finally {
+      setBusy(false);
+      if (inputRef.current) inputRef.current.value = '';
+    }
+  };
+
+  return (
+    <div className="border border-slate-200 rounded-lg p-2.5 bg-slate-50/70">
+      <div className="flex items-center gap-2.5">
+        <div className="h-11 w-11 rounded-md border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
+          {value ? (
+            <img
+              src={value}
+              alt={label}
+              className="h-full w-full object-contain p-1"
+            />
+          ) : (
+            <ImagePlus className="h-4 w-4 text-slate-400" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-slate-800 truncate">{label}</p>
+          <p className="text-[11px] text-slate-500 truncate">{helper}</p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2 mt-2">
+        <input
+          ref={inputRef}
+          id={id}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          onChange={handleFile}
+          className="sr-only"
+        />
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => inputRef.current?.click()}
+          className="flex-1 h-7 px-2.5 text-[11px] font-medium rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          {busy ? 'Memuat...' : value ? 'Ganti Logo' : 'Unggah Logo'}
+        </button>
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            aria-label={`Hapus ${label}`}
+            className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 hover:text-red-700 hover:border-red-200 transition-colors cursor-pointer shrink-0"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 interface SoalFormProps {
   value: SoalRequestInput;
@@ -99,9 +188,11 @@ export function SoalForm({
   errorMessage,
 }: SoalFormProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const [isCustomMapel, setIsCustomMapel] = useState(
     !MATA_PELAJARAN_SD.includes(value.mataPelajaran) && value.mataPelajaran !== '',
   );
+  const jumlahLogo = (value.logoPemerintah ? 1 : 0) + (value.logoSekolah ? 1 : 0);
 
   const faseInfo = getFaseInfo(value.kelas);
   const totalSoal =
@@ -489,7 +580,14 @@ export function SoalForm({
             onClick={() => setShowAdvanced((prev) => !prev)}
             className="w-full flex items-center justify-between py-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
           >
-            <span>Pengaturan kop naskah &amp; tingkat kesulitan</span>
+            <span>
+              Pengaturan kop naskah &amp; tingkat kesulitan
+              {jumlahLogo > 0 && (
+                <span className="ml-1.5 text-xs font-normal text-teal-700">
+                  · {jumlahLogo} logo
+                </span>
+              )}
+            </span>
             {showAdvanced ? (
               <ChevronUp className="h-4 w-4 text-slate-500" />
             ) : (
@@ -499,6 +597,112 @@ export function SoalForm({
 
           {showAdvanced && (
             <div className="space-y-3.5 pt-3">
+              {/* Logo Kop Surat */}
+              <div>
+                <p className="text-xs font-medium text-slate-700 mb-1.5">
+                  Logo Kop Soal
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <LogoUploadField
+                    id="logo-pemerintah"
+                    label="Logo Pemerintah"
+                    helper="Posisi kiri kop"
+                    value={value.logoPemerintah}
+                    onChange={(dataUrl) => {
+                      setLogoError(null);
+                      update('logoPemerintah', dataUrl);
+                    }}
+                    onError={setLogoError}
+                  />
+                  <LogoUploadField
+                    id="logo-sekolah"
+                    label="Logo Sekolah"
+                    helper="Posisi kanan kop"
+                    value={value.logoSekolah}
+                    onChange={(dataUrl) => {
+                      setLogoError(null);
+                      update('logoSekolah', dataUrl);
+                    }}
+                    onError={setLogoError}
+                  />
+                </div>
+                {logoError && (
+                  <p className="mt-1.5 text-[11px] text-red-700">{logoError}</p>
+                )}
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  Logo otomatis tersimpan di peramban ini dan langsung tampil pada kop soal serta unduhan Word.
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="nama-instansi"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
+                  Nama Pemerintah / Dinas Pendidikan
+                </label>
+                <input
+                  id="nama-instansi"
+                  type="text"
+                  value={value.namaInstansi}
+                  onChange={(e) => update('namaInstansi', e.target.value)}
+                  placeholder="Contoh: Pemerintah Kabupaten ... · Dinas Pendidikan"
+                  className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="nama-sekolah"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
+                    Nama Sekolah
+                  </label>
+                  <input
+                    id="nama-sekolah"
+                    type="text"
+                    value={value.namaSekolah}
+                    onChange={(e) => update('namaSekolah', e.target.value)}
+                    placeholder="UPT SD Bentenna Bisa"
+                    className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="nama-guru"
+                    className="block text-xs font-medium text-slate-700 mb-1"
+                  >
+                    Nama Penyusun / Guru
+                  </label>
+                  <input
+                    id="nama-guru"
+                    type="text"
+                    value={value.namaGuru}
+                    onChange={(e) => update('namaGuru', e.target.value)}
+                    placeholder="Opsional"
+                    className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="alamat-sekolah"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
+                  Alamat Sekolah (Opsional)
+                </label>
+                <input
+                  id="alamat-sekolah"
+                  type="text"
+                  value={value.alamatSekolah}
+                  onChange={(e) => update('alamatSekolah', e.target.value)}
+                  placeholder="Contoh: Jl. Pendidikan No. 12, Bentenna"
+                  className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+                />
+              </div>
+
               <div>
                 <label
                   htmlFor="tingkat-kesulitan"
@@ -541,41 +745,6 @@ export function SoalForm({
                     </option>
                   ))}
                 </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="nama-sekolah"
-                    className="block text-xs font-medium text-slate-700 mb-1"
-                  >
-                    Nama Sekolah
-                  </label>
-                  <input
-                    id="nama-sekolah"
-                    type="text"
-                    value={value.namaSekolah}
-                    onChange={(e) => update('namaSekolah', e.target.value)}
-                    placeholder="SD Negeri ..."
-                    className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="nama-guru"
-                    className="block text-xs font-medium text-slate-700 mb-1"
-                  >
-                    Nama Penyusun / Guru
-                  </label>
-                  <input
-                    id="nama-guru"
-                    type="text"
-                    value={value.namaGuru}
-                    onChange={(e) => update('namaGuru', e.target.value)}
-                    placeholder="Opsional"
-                    className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
-                  />
-                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

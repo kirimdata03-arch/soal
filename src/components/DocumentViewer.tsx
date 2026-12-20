@@ -14,8 +14,13 @@ import type {
   GeneratedSoalPackage,
   IsianSingkatItem,
   PilihanGandaItem,
+  QuestionImage,
   UraianItem,
 } from '../types/soal';
+import {
+  ImageAttachButton,
+  QuestionImageFigure,
+} from './QuestionImageControl';
 
 const EMPTY_STATE_IMAGE =
   '/src/assets/images/editorial_teacher_desk_1797773788722.jpg';
@@ -36,7 +41,7 @@ interface DocumentViewerProps {
   onCopyText: () => void;
   onDownloadWord: () => void;
   onPrint: () => void;
-  onUpdatePackage: (updated: GeneratedSoalPackage) => void;
+  onUpdatePackage: (updated: GeneratedSoalPackage, silent?: boolean) => void;
   copied: boolean;
 }
 
@@ -202,6 +207,58 @@ export function DocumentViewer({
       onUpdatePackage(rebuildKisiAndTotal(paket, paket.pilihanGanda, paket.isianSingkat, nextUraian));
     }
     setEditing(null);
+  };
+
+  const updateStimulusImage = (stimId: string, gambar: QuestionImage | undefined) => {
+    if (!paket) return;
+    onUpdatePackage(
+      {
+        ...paket,
+        stimulus: paket.stimulus.map((s) =>
+          s.id === stimId ? { ...s, gambar } : s,
+        ),
+      },
+      true,
+    );
+  };
+
+  const updatePGImage = (nomor: number, gambar: QuestionImage | undefined) => {
+    if (!paket) return;
+    onUpdatePackage(
+      {
+        ...paket,
+        pilihanGanda: paket.pilihanGanda.map((q) =>
+          q.nomor === nomor ? { ...q, gambar } : q,
+        ),
+      },
+      true,
+    );
+  };
+
+  const updateIsianImage = (nomor: number, gambar: QuestionImage | undefined) => {
+    if (!paket) return;
+    onUpdatePackage(
+      {
+        ...paket,
+        isianSingkat: paket.isianSingkat.map((q) =>
+          q.nomor === nomor ? { ...q, gambar } : q,
+        ),
+      },
+      true,
+    );
+  };
+
+  const updateUraianImage = (nomor: number, gambar: QuestionImage | undefined) => {
+    if (!paket) return;
+    onUpdatePackage(
+      {
+        ...paket,
+        uraian: paket.uraian.map((q) =>
+          q.nomor === nomor ? { ...q, gambar } : q,
+        ),
+      },
+      true,
+    );
   };
 
   if (isLoading) {
@@ -409,19 +466,77 @@ export function DocumentViewer({
         {/* BAGIAN 1: NASKAH SOAL */}
         {showNaskah && (
           <section>
-            {/* KOP Naskah */}
-            <header className="text-center pb-4 border-b-2 border-slate-900">
-              {paket.input.namaSekolah && (
-                <p className="font-sans text-sm font-bold tracking-wide text-slate-800">
-                  {paket.input.namaSekolah}
-                </p>
+            {/* KOP Naskah Resmi dengan Logo Pemerintah & Logo Sekolah */}
+            <header className="pb-4 border-b-2 border-slate-900">
+              {paket.input.logoPemerintah || paket.input.logoSekolah ? (
+                <div className="grid grid-cols-[64px_1fr_64px] sm:grid-cols-[76px_1fr_76px] items-center gap-3 sm:gap-4">
+                  <div className="flex items-center justify-center">
+                    {paket.input.logoPemerintah && (
+                      <img
+                        src={paket.input.logoPemerintah}
+                        alt="Logo Pemerintah"
+                        className="h-14 w-14 sm:h-[70px] sm:w-[70px] object-contain"
+                      />
+                    )}
+                  </div>
+                  <div className="text-center min-w-0">
+                    {paket.input.namaInstansi && (
+                      <p className="font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-wide text-slate-800 leading-snug">
+                        {paket.input.namaInstansi}
+                      </p>
+                    )}
+                    {paket.input.namaSekolah && (
+                      <p className="font-sans text-sm sm:text-base font-bold tracking-wide text-slate-900 leading-snug">
+                        {paket.input.namaSekolah}
+                      </p>
+                    )}
+                    {paket.input.alamatSekolah && (
+                      <p className="font-sans text-[11px] text-slate-600 leading-snug mt-0.5">
+                        {paket.input.alamatSekolah}
+                      </p>
+                    )}
+                    <h2 className="font-sans text-base sm:text-lg font-bold tracking-tight text-slate-900 mt-1.5">
+                      {paket.judulAsesmen}
+                    </h2>
+                    <p className="font-sans text-[11px] text-slate-600 mt-0.5">
+                      Tahun Ajaran {paket.input.tahunAjaran} · Alokasi Waktu: {paket.input.alokasiWaktu}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {paket.input.logoSekolah && (
+                      <img
+                        src={paket.input.logoSekolah}
+                        alt="Logo Sekolah"
+                        className="h-14 w-14 sm:h-[70px] sm:w-[70px] object-contain"
+                      />
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center">
+                  {paket.input.namaInstansi && (
+                    <p className="font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-wide text-slate-800">
+                      {paket.input.namaInstansi}
+                    </p>
+                  )}
+                  {paket.input.namaSekolah && (
+                    <p className="font-sans text-sm sm:text-base font-bold tracking-wide text-slate-900">
+                      {paket.input.namaSekolah}
+                    </p>
+                  )}
+                  {paket.input.alamatSekolah && (
+                    <p className="font-sans text-[11px] text-slate-600 mt-0.5">
+                      {paket.input.alamatSekolah}
+                    </p>
+                  )}
+                  <h2 className="font-sans text-lg sm:text-xl font-bold tracking-tight text-slate-900 mt-1">
+                    {paket.judulAsesmen}
+                  </h2>
+                  <p className="font-sans text-xs text-slate-600 mt-1">
+                    Tahun Ajaran {paket.input.tahunAjaran} · Alokasi Waktu: {paket.input.alokasiWaktu}
+                  </p>
+                </div>
               )}
-              <h2 className="font-sans text-lg sm:text-xl font-bold tracking-tight text-slate-900 mt-0.5">
-                {paket.judulAsesmen}
-              </h2>
-              <p className="font-sans text-xs text-slate-600 mt-1">
-                Tahun Ajaran {paket.input.tahunAjaran} · Alokasi Waktu: {paket.input.alokasiWaktu}
-              </p>
             </header>
 
             {/* Identitas Siswa */}
@@ -468,17 +583,58 @@ export function DocumentViewer({
                 {paket.stimulus.map((stim, idx) => (
                   <div
                     key={stim.id}
-                    className="p-4 sm:p-5 bg-slate-50 border border-slate-300 rounded-lg print-avoid-break"
+                    className="group p-4 sm:p-5 bg-slate-50 border border-slate-300 rounded-lg print-avoid-break"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 mb-3 border-b border-slate-200 font-sans">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-200 font-sans">
                       <h3 className="text-sm font-bold text-slate-900">
                         Stimulus {idx + 1} ({stim.id}): {stim.judul}
                       </h3>
-                      <span className="text-xs text-slate-500">{stim.jenis}</span>
+                      <div className="flex items-center gap-2">
+                        <ImageAttachButton
+                          hasImage={Boolean(stim.gambar)}
+                          onAttach={(img) => updateStimulusImage(stim.id, img)}
+                        />
+                        <span className="text-xs text-slate-500">{stim.jenis}</span>
+                      </div>
                     </div>
-                    <p className="text-[15px] leading-relaxed text-slate-800 whitespace-pre-line max-w-[72ch]">
-                      {stim.isi}
-                    </p>
+
+                    {stim.gambar?.position === 'atas' && (
+                      <QuestionImageFigure
+                        image={stim.gambar}
+                        onUpdate={(img) => updateStimulusImage(stim.id, img)}
+                        onRemove={() => updateStimulusImage(stim.id, undefined)}
+                      />
+                    )}
+
+                    <div
+                      className={
+                        stim.gambar?.position === 'samping'
+                          ? 'flex flex-col sm:flex-row print:flex-row sm:items-start gap-4'
+                          : ''
+                      }
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[15px] leading-relaxed text-slate-800 whitespace-pre-line max-w-[72ch]">
+                          {stim.isi}
+                        </p>
+                      </div>
+                      {stim.gambar?.position === 'samping' && (
+                        <QuestionImageFigure
+                          image={stim.gambar}
+                          onUpdate={(img) => updateStimulusImage(stim.id, img)}
+                          onRemove={() => updateStimulusImage(stim.id, undefined)}
+                        />
+                      )}
+                    </div>
+
+                    {stim.gambar?.position === 'bawah' && (
+                      <QuestionImageFigure
+                        image={stim.gambar}
+                        onUpdate={(img) => updateStimulusImage(stim.id, img)}
+                        onRemove={() => updateStimulusImage(stim.id, undefined)}
+                      />
+                    )}
+
                     {stim.tabelData && stim.tabelData.headers.length > 0 && (
                       <div className="mt-4 overflow-x-auto">
                         <table className="w-full border border-slate-400 font-sans text-xs sm:text-sm">
@@ -629,34 +785,78 @@ export function DocumentViewer({
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2">
-                                <p className="text-[15px] leading-relaxed text-slate-900">
-                                  {q.stimulusId && (
-                                    <span className="font-sans text-xs italic text-slate-500 mr-1.5">
-                                      (Perhatikan {q.stimulusId})
-                                    </span>
+                                <div className="flex-1 min-w-0">
+                                  {q.gambar?.position === 'atas' && (
+                                    <QuestionImageFigure
+                                      image={q.gambar}
+                                      onUpdate={(img) => updatePGImage(q.nomor, img)}
+                                      onRemove={() => updatePGImage(q.nomor, undefined)}
+                                    />
                                   )}
-                                  {q.pertanyaan}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => startEditPG(q)}
-                                  className="print-hidden opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
-                                  title="Sunting soal"
-                                >
-                                  <Pencil className="h-3 w-3" />
-                                  Sunting
-                                </button>
+
+                                  <div
+                                    className={
+                                      q.gambar?.position === 'samping'
+                                        ? 'flex flex-col sm:flex-row print:flex-row sm:items-start gap-4'
+                                        : ''
+                                    }
+                                  >
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-[15px] leading-relaxed text-slate-900">
+                                        {q.stimulusId && (
+                                          <span className="font-sans text-xs italic text-slate-500 mr-1.5">
+                                            (Perhatikan {q.stimulusId})
+                                          </span>
+                                        )}
+                                        {q.pertanyaan}
+                                      </p>
+
+                                      {q.gambar?.position === 'bawah' && (
+                                        <QuestionImageFigure
+                                          image={q.gambar}
+                                          onUpdate={(img) => updatePGImage(q.nomor, img)}
+                                          onRemove={() => updatePGImage(q.nomor, undefined)}
+                                        />
+                                      )}
+
+                                      <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[14.5px] text-slate-800">
+                                        {q.opsi.map((opt) => (
+                                          <li key={opt.huruf} className="flex items-baseline gap-2">
+                                            <span className="font-sans text-xs font-semibold text-slate-700 w-4 shrink-0">
+                                              {opt.huruf}.
+                                            </span>
+                                            <span>{opt.teks}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+
+                                    {q.gambar?.position === 'samping' && (
+                                      <QuestionImageFigure
+                                        image={q.gambar}
+                                        onUpdate={(img) => updatePGImage(q.nomor, img)}
+                                        onRemove={() => updatePGImage(q.nomor, undefined)}
+                                      />
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-0.5 shrink-0 print-hidden">
+                                  <ImageAttachButton
+                                    hasImage={Boolean(q.gambar)}
+                                    onAttach={(img) => updatePGImage(q.nomor, img)}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditPG(q)}
+                                    className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                    title="Sunting soal"
+                                  >
+                                    <Pencil className="h-3 w-3" />
+                                    Sunting
+                                  </button>
+                                </div>
                               </div>
-                              <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-[14.5px] text-slate-800">
-                                {q.opsi.map((opt) => (
-                                  <li key={opt.huruf} className="flex items-baseline gap-2">
-                                    <span className="font-sans text-xs font-semibold text-slate-700 w-4 shrink-0">
-                                      {opt.huruf}.
-                                    </span>
-                                    <span>{opt.teks}</span>
-                                  </li>
-                                ))}
-                              </ul>
                             </div>
                           </div>
                         )}
@@ -748,24 +948,62 @@ export function DocumentViewer({
                             <span className="font-mono font-semibold text-sm tabular-nums text-slate-900 w-6 shrink-0 pt-0.5">
                               {q.nomor}.
                             </span>
-                            <div className="flex-1 flex items-start justify-between gap-2">
-                              <p className="text-[15px] leading-relaxed text-slate-900">
-                                {q.stimulusId && (
-                                  <span className="font-sans text-xs italic text-slate-500 mr-1.5">
-                                    (Perhatikan {q.stimulusId})
-                                  </span>
+                            <div className="flex-1 flex items-start justify-between gap-2 min-w-0">
+                              <div className="flex-1 min-w-0">
+                                {q.gambar?.position === 'atas' && (
+                                  <QuestionImageFigure
+                                    image={q.gambar}
+                                    onUpdate={(img) => updateIsianImage(q.nomor, img)}
+                                    onRemove={() => updateIsianImage(q.nomor, undefined)}
+                                  />
                                 )}
-                                {q.pertanyaan}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => startEditIsian(q)}
-                                className="print-hidden opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
-                                title="Sunting soal"
-                              >
-                                <Pencil className="h-3 w-3" />
-                                Sunting
-                              </button>
+                                <div
+                                  className={
+                                    q.gambar?.position === 'samping'
+                                      ? 'flex flex-col sm:flex-row print:flex-row sm:items-start gap-4'
+                                      : ''
+                                  }
+                                >
+                                  <p className="flex-1 min-w-0 text-[15px] leading-relaxed text-slate-900">
+                                    {q.stimulusId && (
+                                      <span className="font-sans text-xs italic text-slate-500 mr-1.5">
+                                        (Perhatikan {q.stimulusId})
+                                      </span>
+                                    )}
+                                    {q.pertanyaan}
+                                  </p>
+                                  {q.gambar?.position === 'samping' && (
+                                    <QuestionImageFigure
+                                      image={q.gambar}
+                                      onUpdate={(img) => updateIsianImage(q.nomor, img)}
+                                      onRemove={() => updateIsianImage(q.nomor, undefined)}
+                                    />
+                                  )}
+                                </div>
+                                {q.gambar?.position === 'bawah' && (
+                                  <QuestionImageFigure
+                                    image={q.gambar}
+                                    onUpdate={(img) => updateIsianImage(q.nomor, img)}
+                                    onRemove={() => updateIsianImage(q.nomor, undefined)}
+                                  />
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-0.5 shrink-0 print-hidden">
+                                <ImageAttachButton
+                                  hasImage={Boolean(q.gambar)}
+                                  onAttach={(img) => updateIsianImage(q.nomor, img)}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => startEditIsian(q)}
+                                  className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                  title="Sunting soal"
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                  Sunting
+                                </button>
+                              </div>
                             </div>
                           </div>
                         )}
@@ -857,28 +1095,68 @@ export function DocumentViewer({
                             </span>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2">
-                                <p className="text-[15px] leading-relaxed text-slate-900">
-                                  {q.stimulusId && (
-                                    <span className="font-sans text-xs italic text-slate-500 mr-1.5">
-                                      (Perhatikan {q.stimulusId})
-                                    </span>
+                                <div className="flex-1 min-w-0">
+                                  {q.gambar?.position === 'atas' && (
+                                    <QuestionImageFigure
+                                      image={q.gambar}
+                                      onUpdate={(img) => updateUraianImage(q.nomor, img)}
+                                      onRemove={() => updateUraianImage(q.nomor, undefined)}
+                                    />
                                   )}
-                                  {q.pertanyaan}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => startEditUraian(q)}
-                                  className="print-hidden opacity-0 group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
-                                  title="Sunting soal"
-                                >
-                                  <Pencil className="h-3 w-3" />
-                                  Sunting
-                                </button>
-                              </div>
-                              <div className="mt-4 space-y-5" aria-hidden="true">
-                                <div className="border-b border-dotted border-slate-400 h-2" />
-                                <div className="border-b border-dotted border-slate-400 h-2" />
-                                <div className="border-b border-dotted border-slate-400 h-2" />
+                                  <div
+                                    className={
+                                      q.gambar?.position === 'samping'
+                                        ? 'flex flex-col sm:flex-row print:flex-row sm:items-start gap-4'
+                                        : ''
+                                    }
+                                  >
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-[15px] leading-relaxed text-slate-900">
+                                        {q.stimulusId && (
+                                          <span className="font-sans text-xs italic text-slate-500 mr-1.5">
+                                            (Perhatikan {q.stimulusId})
+                                          </span>
+                                        )}
+                                        {q.pertanyaan}
+                                      </p>
+                                      {q.gambar?.position === 'bawah' && (
+                                        <QuestionImageFigure
+                                          image={q.gambar}
+                                          onUpdate={(img) => updateUraianImage(q.nomor, img)}
+                                          onRemove={() => updateUraianImage(q.nomor, undefined)}
+                                        />
+                                      )}
+                                      <div className="mt-4 space-y-5" aria-hidden="true">
+                                        <div className="border-b border-dotted border-slate-400 h-2" />
+                                        <div className="border-b border-dotted border-slate-400 h-2" />
+                                        <div className="border-b border-dotted border-slate-400 h-2" />
+                                      </div>
+                                    </div>
+                                    {q.gambar?.position === 'samping' && (
+                                      <QuestionImageFigure
+                                        image={q.gambar}
+                                        onUpdate={(img) => updateUraianImage(q.nomor, img)}
+                                        onRemove={() => updateUraianImage(q.nomor, undefined)}
+                                      />
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-0.5 shrink-0 print-hidden">
+                                  <ImageAttachButton
+                                    hasImage={Boolean(q.gambar)}
+                                    onAttach={(img) => updateUraianImage(q.nomor, img)}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditUraian(q)}
+                                    className="opacity-70 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 inline-flex items-center gap-1 text-[11px] font-sans text-slate-500 hover:text-teal-700 px-2 py-1 rounded hover:bg-slate-100 transition-opacity shrink-0 cursor-pointer"
+                                    title="Sunting soal"
+                                  >
+                                    <Pencil className="h-3 w-3" />
+                                    Sunting
+                                  </button>
+                                </div>
                               </div>
                             </div>
                           </div>
