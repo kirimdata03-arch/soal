@@ -15,6 +15,8 @@ import {
   MATA_PELAJARAN_SD,
   QUICK_PRESETS,
   TINGKAT_KESULITAN_OPTIONS,
+  formatAlamatKop,
+  formatKopJudulAsesmen,
   getFaseInfo,
 } from '../data/curriculum';
 import type {
@@ -959,19 +961,100 @@ export function SoalForm({
                 </p>
               </div>
 
+              {/* Pratinjau langsung bentuk Kop Resmi */}
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs">
+                <p className="text-[11px] font-semibold text-sky-700 mb-2">
+                  Pratinjau Kop Soal
+                </p>
+                <div className="font-serif text-slate-900">
+                  <div className="grid grid-cols-[44px_1fr_44px] items-center gap-2 pb-1.5">
+                    <div className="flex items-center justify-center">
+                      {value.logoPemerintah ? (
+                        <img
+                          src={value.logoPemerintah}
+                          alt="Pratinjau Logo Pemerintah"
+                          className="h-10 w-10 object-contain"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded border border-dashed border-slate-300 bg-slate-50" />
+                      )}
+                    </div>
+                    <div className="text-center min-w-0 leading-tight">
+                      {value.namaInstansi && (
+                        <p className="text-[9.5px] font-bold uppercase tracking-wide truncate">
+                          {value.namaInstansi}
+                        </p>
+                      )}
+                      {value.namaDinas && (
+                        <p className="text-[9.5px] font-bold uppercase tracking-wide truncate">
+                          {value.namaDinas}
+                        </p>
+                      )}
+                      {value.namaSekolah && (
+                        <p className="text-[11px] font-bold uppercase tracking-wide truncate">
+                          {value.namaSekolah}
+                        </p>
+                      )}
+                      {value.alamatSekolah && (
+                        <p className="text-[8px] text-slate-700 mt-0.5 truncate">
+                          {formatAlamatKop(value.alamatSekolah)}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-center">
+                      {value.logoSekolah ? (
+                        <img
+                          src={value.logoSekolah}
+                          alt="Pratinjau Logo Sekolah"
+                          className="h-10 w-10 object-contain"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded border border-dashed border-slate-300 bg-slate-50" />
+                      )}
+                    </div>
+                  </div>
+                  <div className="border-t-2 border-b border-slate-900 h-[4px]" />
+                  <div className="text-center mt-1.5 leading-tight">
+                    <p className="text-[9.5px] font-bold uppercase">
+                      {formatKopJudulAsesmen(value.jenisAsesmen, value.semester)}
+                    </p>
+                    <p className="text-[9px] font-bold uppercase">
+                      TAHUN PELAJARAN {value.tahunAjaran || '2026/2027'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label
                   htmlFor="nama-instansi"
                   className="block text-xs font-medium text-slate-700 mb-1"
                 >
-                  Nama Pemerintah / Dinas Pendidikan
+                  Nama Pemerintah / Kabupaten
                 </label>
                 <input
                   id="nama-instansi"
                   type="text"
                   value={value.namaInstansi}
                   onChange={(e) => update('namaInstansi', e.target.value)}
-                  placeholder="Contoh: Pemerintah Kabupaten ... · Dinas Pendidikan"
+                  placeholder="PEMERINTAH KABUPATEN LUWU UTARA"
+                  className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="nama-dinas"
+                  className="block text-xs font-medium text-slate-700 mb-1"
+                >
+                  Nama Dinas
+                </label>
+                <input
+                  id="nama-dinas"
+                  type="text"
+                  value={value.namaDinas}
+                  onChange={(e) => update('namaDinas', e.target.value)}
+                  placeholder="DINAS PENDIDIKAN DAN KEBUDAYAAN"
                   className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
                 />
               </div>
@@ -989,7 +1072,7 @@ export function SoalForm({
                     type="text"
                     value={value.namaSekolah}
                     onChange={(e) => update('namaSekolah', e.target.value)}
-                    placeholder="UPT SD Bentenna Bisa"
+                    placeholder="UPT SD NEGERI 029 BENTENNA"
                     className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
                   />
                 </div>
@@ -1016,14 +1099,14 @@ export function SoalForm({
                   htmlFor="alamat-sekolah"
                   className="block text-xs font-medium text-slate-700 mb-1"
                 >
-                  Alamat Sekolah (Opsional)
+                  Alamat Sekolah
                 </label>
                 <input
                   id="alamat-sekolah"
                   type="text"
                   value={value.alamatSekolah}
                   onChange={(e) => update('alamatSekolah', e.target.value)}
-                  placeholder="Contoh: Jl. Pendidikan No. 12, Bentenna"
+                  placeholder="Jl. Trans Sulawesi Desa Baebunta Kec. Baebunta Kab. Luwu Utara"
                   className="w-full h-9 px-3 text-xs rounded-lg border border-slate-300 bg-white text-slate-900"
                 />
               </div>
@@ -1094,7 +1177,7 @@ export function SoalForm({
                     htmlFor="tahun-ajaran"
                     className="block text-xs font-medium text-slate-700 mb-1"
                   >
-                    Tahun Ajaran
+                    Tahun Pelajaran
                   </label>
                   <input
                     id="tahun-ajaran"

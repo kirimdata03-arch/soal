@@ -18,6 +18,11 @@ import type {
   UraianItem,
 } from '../types/soal';
 import {
+  formatAlamatKop,
+  formatKelasTerbilang,
+  formatKopJudulAsesmen,
+} from '../data/curriculum';
+import {
   ImageAttachButton,
   QuestionImageFigure,
 } from './QuestionImageControl';
@@ -479,113 +484,124 @@ export function DocumentViewer({
         {/* BAGIAN 1: NASKAH SOAL */}
         {showNaskah && (
           <section>
-            {/* KOP Naskah Resmi dengan Logo Pemerintah & Logo Sekolah */}
-            <header className="pb-4 border-b-2 border-slate-900">
-              {paket.input.logoPemerintah || paket.input.logoSekolah ? (
-                <div className="grid grid-cols-[64px_1fr_64px] sm:grid-cols-[76px_1fr_76px] items-center gap-3 sm:gap-4">
+            {/* KOP Naskah Resmi sesuai format surat pemerintah & sekolah */}
+            <header>
+              <div
+                className={
+                  paket.input.logoPemerintah || paket.input.logoSekolah
+                    ? 'grid grid-cols-[64px_1fr_64px] sm:grid-cols-[80px_1fr_80px] items-center gap-3 sm:gap-4 pb-2'
+                    : 'text-center pb-2'
+                }
+              >
+                {(paket.input.logoPemerintah || paket.input.logoSekolah) && (
                   <div className="flex items-center justify-center">
                     {paket.input.logoPemerintah && (
                       <img
                         src={paket.input.logoPemerintah}
                         alt="Logo Pemerintah"
-                        className="h-14 w-14 sm:h-[70px] sm:w-[70px] object-contain"
+                        className="h-16 w-16 sm:h-[74px] sm:w-[74px] object-contain"
                       />
                     )}
                   </div>
-                  <div className="text-center min-w-0">
-                    {paket.input.namaInstansi && (
-                      <p className="font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-wide text-slate-800 leading-snug">
-                        {paket.input.namaInstansi}
-                      </p>
-                    )}
-                    {paket.input.namaSekolah && (
-                      <p className="font-sans text-sm sm:text-base font-bold tracking-wide text-slate-900 leading-snug">
-                        {paket.input.namaSekolah}
-                      </p>
-                    )}
-                    {paket.input.alamatSekolah && (
-                      <p className="font-sans text-[11px] text-slate-600 leading-snug mt-0.5">
-                        {paket.input.alamatSekolah}
-                      </p>
-                    )}
-                    <h2 className="font-sans text-base sm:text-lg font-bold tracking-tight text-slate-900 mt-1.5">
-                      {paket.judulAsesmen}
-                    </h2>
-                    <p className="font-sans text-[11px] text-slate-600 mt-0.5">
-                      Tahun Ajaran {paket.input.tahunAjaran} · Alokasi Waktu: {paket.input.alokasiWaktu}
+                )}
+
+                <div className="text-center min-w-0 font-serif text-slate-900">
+                  {paket.input.namaInstansi && (
+                    <p className="text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.01em] leading-snug">
+                      {paket.input.namaInstansi}
                     </p>
-                  </div>
+                  )}
+                  {paket.input.namaDinas && (
+                    <p className="text-[13px] sm:text-[15px] font-bold uppercase tracking-[0.01em] leading-snug">
+                      {paket.input.namaDinas}
+                    </p>
+                  )}
+                  {paket.input.namaSekolah && (
+                    <p className="text-[15px] sm:text-[18px] font-bold uppercase tracking-[0.02em] leading-snug">
+                      {paket.input.namaSekolah}
+                    </p>
+                  )}
+                  {paket.input.alamatSekolah && (
+                    <p className="text-[11px] sm:text-[12.5px] text-slate-900 leading-snug mt-0.5">
+                      {formatAlamatKop(paket.input.alamatSekolah)}
+                    </p>
+                  )}
+                </div>
+
+                {(paket.input.logoPemerintah || paket.input.logoSekolah) && (
                   <div className="flex items-center justify-center">
                     {paket.input.logoSekolah && (
                       <img
                         src={paket.input.logoSekolah}
                         alt="Logo Sekolah"
-                        className="h-14 w-14 sm:h-[70px] sm:w-[70px] object-contain"
+                        className="h-16 w-16 sm:h-[74px] sm:w-[74px] object-contain"
                       />
                     )}
                   </div>
-                </div>
-              ) : (
-                <div className="text-center">
-                  {paket.input.namaInstansi && (
-                    <p className="font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-wide text-slate-800">
-                      {paket.input.namaInstansi}
-                    </p>
-                  )}
-                  {paket.input.namaSekolah && (
-                    <p className="font-sans text-sm sm:text-base font-bold tracking-wide text-slate-900">
-                      {paket.input.namaSekolah}
-                    </p>
-                  )}
-                  {paket.input.alamatSekolah && (
-                    <p className="font-sans text-[11px] text-slate-600 mt-0.5">
-                      {paket.input.alamatSekolah}
-                    </p>
-                  )}
-                  <h2 className="font-sans text-lg sm:text-xl font-bold tracking-tight text-slate-900 mt-1">
-                    {paket.judulAsesmen}
-                  </h2>
-                  <p className="font-sans text-xs text-slate-600 mt-1">
-                    Tahun Ajaran {paket.input.tahunAjaran} · Alokasi Waktu: {paket.input.alokasiWaktu}
-                  </p>
-                </div>
-              )}
+                )}
+              </div>
+
+              {/* Garis ganda khas kop dinas (tebal di atas, tipis di bawah) */}
+              <div className="border-t-[2.5px] border-b border-slate-900 h-[5px]" />
+
+              {/* Judul Asesmen & Tahun Pelajaran */}
+              <div className="text-center font-serif text-slate-900 mt-4 mb-3">
+                <h2 className="text-[14px] sm:text-[15.5px] font-bold uppercase tracking-[0.01em] leading-snug">
+                  {formatKopJudulAsesmen(paket.input.jenisAsesmen, paket.input.semester)}
+                </h2>
+                <p className="text-[13px] sm:text-[14.5px] font-bold uppercase tracking-[0.01em] leading-snug mt-0.5">
+                  TAHUN PELAJARAN {paket.input.tahunAjaran}
+                </p>
+              </div>
             </header>
 
-            {/* Identitas Siswa */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 py-4 border-b border-slate-300 font-sans text-xs sm:text-[13px]">
-              <div className="flex items-baseline gap-2">
-                <span className="font-semibold w-28 shrink-0">Mata Pelajaran</span>
-                <span>: {paket.input.mataPelajaran}</span>
+            {/* Identitas Ujian & Siswa (2 kolom sesuai format KOP) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1.5 py-2 font-serif text-[13px] sm:text-[14px] text-slate-900">
+              <div className="space-y-1">
+                <div className="grid grid-cols-[118px_14px_1fr] items-baseline">
+                  <span>Mata Pelajaran</span>
+                  <span>:</span>
+                  <span>{paket.input.mataPelajaran}</span>
+                </div>
+                <div className="grid grid-cols-[118px_14px_1fr] items-baseline">
+                  <span>Kelas</span>
+                  <span>:</span>
+                  <span>{formatKelasTerbilang(paket.input.kelas)}</span>
+                </div>
+                <div className="grid grid-cols-[118px_14px_1fr] items-baseline">
+                  <span>Alokasi Waktu</span>
+                  <span>:</span>
+                  <span>{paket.input.alokasiWaktu}</span>
+                </div>
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-semibold w-24 shrink-0">Nama Siswa</span>
-                <span className="flex-1 border-b border-dotted border-slate-500">
-                  &nbsp;
-                </span>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-semibold w-28 shrink-0">Kelas / Semester</span>
-                <span>
-                  : {paket.input.kelas} ({paket.faseKurikulum}) / {paket.input.semester}
-                </span>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-semibold w-24 shrink-0">No. Absen / Nilai</span>
-                <span className="flex-1 border-b border-dotted border-slate-500">
-                  &nbsp;
-                </span>
+
+              <div className="space-y-1">
+                <div className="grid grid-cols-[64px_14px_1fr] items-baseline">
+                  <span>Nama</span>
+                  <span>:</span>
+                  <span className="border-b border-slate-800 h-4">&nbsp;</span>
+                </div>
+                <div className="grid grid-cols-[64px_14px_1fr] items-baseline">
+                  <span>NISN</span>
+                  <span>:</span>
+                  <span className="border-b border-slate-800 h-4">&nbsp;</span>
+                </div>
               </div>
             </div>
 
+            {/* Garis ganda penutup identitas */}
+            <div className="mt-3 border-t-[2.5px] border-b border-slate-900 h-[5px]" />
+
             {/* Petunjuk Umum */}
-            <div className="mt-5 pb-4 border-b border-slate-200 font-sans">
-              <p className="text-xs font-semibold text-slate-900 mb-1.5">
+            <div className="mt-5 pb-3 font-serif text-slate-900">
+              <p className="text-[13.5px] sm:text-[14px] font-bold mb-1">
                 Petunjuk Umum:
               </p>
-              <ol className="list-decimal list-inside space-y-1 text-xs text-slate-700 leading-relaxed">
+              <ol className="list-decimal list-outside pl-5 space-y-0.5 text-[13px] sm:text-[14px] leading-snug">
                 {paket.petunjukUmum.map((p, idx) => (
-                  <li key={idx}>{p}</li>
+                  <li key={idx} className="pl-1">
+                    {p}
+                  </li>
                 ))}
               </ol>
             </div>

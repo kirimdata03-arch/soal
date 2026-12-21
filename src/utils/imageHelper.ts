@@ -4,6 +4,7 @@ const KOP_STORAGE_KEY = 'rakitsoal_sd_kop_v1';
 
 export interface SavedKopSettings {
   namaInstansi: string;
+  namaDinas: string;
   namaSekolah: string;
   alamatSekolah: string;
   logoPemerintah: string;

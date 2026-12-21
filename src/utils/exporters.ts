@@ -1,3 +1,8 @@
+import {
+  formatAlamatKop,
+  formatKelasTerbilang,
+  formatKopJudulAsesmen,
+} from '../data/curriculum';
 import type { GeneratedSoalPackage, QuestionImage } from '../types/soal';
 
 const HISTORY_STORAGE_KEY = 'rakitsoal_sd_history_v1';
@@ -16,18 +21,28 @@ export function formatPackageAsText(pkg: GeneratedSoalPackage): string {
   const lines: string[] = [];
   const { input } = pkg;
 
+  if (input.namaInstansi) {
+    lines.push(input.namaInstansi.toUpperCase());
+  }
+  if (input.namaDinas) {
+    lines.push(input.namaDinas.toUpperCase());
+  }
   if (input.namaSekolah) {
     lines.push(input.namaSekolah.toUpperCase());
   }
-  lines.push(pkg.judulAsesmen.toUpperCase());
-  lines.push(
-    `Mata Pelajaran: ${input.mataPelajaran} | Kelas/Fase: ${input.kelas} (${pkg.faseKurikulum}) | Semester: ${input.semester} (${input.semester === 1 ? 'Ganjil' : 'Genap'})`,
-  );
-  lines.push(`Alokasi Waktu: ${input.alokasiWaktu} | Tahun Ajaran: ${input.tahunAjaran}`);
+  if (input.alamatSekolah) {
+    lines.push(formatAlamatKop(input.alamatSekolah));
+  }
   lines.push('');
-  lines.push('Nama: ________________________   Kelas: ______   No. Absen: ______');
+  lines.push(formatKopJudulAsesmen(input.jenisAsesmen, input.semester));
+  lines.push(`TAHUN PELAJARAN ${input.tahunAjaran}`);
+  lines.push(`Mata Pelajaran : ${input.mataPelajaran}`);
+  lines.push(`Kelas          : ${formatKelasTerbilang(input.kelas)}`);
+  lines.push(`Alokasi Waktu  : ${input.alokasiWaktu}`);
+  lines.push('Nama           : ________________________');
+  lines.push('NISN           : ________________________');
   lines.push('');
-  lines.push('PETUNJUK UMUM:');
+  lines.push('Petunjuk Umum:');
   pkg.petunjukUmum.forEach((p, idx) => {
     lines.push(`${idx + 1}. ${p}`);
   });
@@ -292,24 +307,28 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
       ? `<img src="${input.logoSekolah}" width="66" alt="Logo Sekolah" style="height:auto;max-height:66px;" />`
       : '';
 
+  const kopLinesHtml = `
+    ${input.namaInstansi ? `<p style="margin:0;font-weight:bold;font-size:12pt;text-transform:uppercase;line-height:1.25;">${escapeHtml(input.namaInstansi)}</p>` : ''}
+    ${input.namaDinas ? `<p style="margin:0;font-weight:bold;font-size:12pt;text-transform:uppercase;line-height:1.25;">${escapeHtml(input.namaDinas)}</p>` : ''}
+    ${input.namaSekolah ? `<p style="margin:0;font-weight:bold;font-size:14pt;text-transform:uppercase;line-height:1.25;">${escapeHtml(input.namaSekolah)}</p>` : ''}
+    ${input.alamatSekolah ? `<p style="margin:2px 0 0 0;font-size:9.5pt;color:#0f172a;line-height:1.2;">${escapeHtml(formatAlamatKop(input.alamatSekolah))}</p>` : ''}
+  `;
+
   const kopHeaderHtml =
     logoPemHtml || logoSekHtml
       ? `<table style="width:100%;border-collapse:collapse;margin-bottom:6px;">
           <tr>
-            <td style="width:78px;text-align:center;vertical-align:middle;">${logoPemHtml}</td>
-            <td style="text-align:center;vertical-align:middle;">
-              ${input.namaInstansi ? `<p style="margin:0;font-weight:bold;font-size:10.5pt;text-transform:uppercase;">${escapeHtml(input.namaInstansi)}</p>` : ''}
-              ${input.namaSekolah ? `<p style="margin:0;font-weight:bold;font-size:12pt;">${escapeHtml(input.namaSekolah.toUpperCase())}</p>` : ''}
-              ${input.alamatSekolah ? `<p style="margin:2px 0 0 0;font-size:9pt;color:#475569;">${escapeHtml(input.alamatSekolah)}</p>` : ''}
-              <h1 style="margin:6px 0 0 0;">${escapeHtml(pkg.judulAsesmen.toUpperCase())}</h1>
-            </td>
-            <td style="width:78px;text-align:center;vertical-align:middle;">${logoSekHtml}</td>
+            <td style="width:82px;text-align:center;vertical-align:middle;">${logoPemHtml}</td>
+            <td style="text-align:center;vertical-align:middle;">${kopLinesHtml}</td>
+            <td style="width:82px;text-align:center;vertical-align:middle;">${logoSekHtml}</td>
           </tr>
         </table>`
-      : `${input.namaInstansi ? `<p style="text-align:center;font-weight:bold;font-size:10.5pt;margin:0;text-transform:uppercase;">${escapeHtml(input.namaInstansi)}</p>` : ''}
-        ${input.namaSekolah ? `<p style="text-align:center;font-weight:bold;font-size:12pt;margin:0;">${escapeHtml(input.namaSekolah.toUpperCase())}</p>` : ''}
-        ${input.alamatSekolah ? `<p style="text-align:center;font-size:9pt;color:#475569;margin:2px 0 4px 0;">${escapeHtml(input.alamatSekolah)}</p>` : ''}
-        <h1>${escapeHtml(pkg.judulAsesmen.toUpperCase())}</h1>`;
+      : `<div style="text-align:center;margin-bottom:6px;">${kopLinesHtml}</div>`;
+
+  const doubleRuleHtml = `<table style="width:100%;border-collapse:collapse;margin:0;"><tr><td style="border-top:2.5pt solid #000000;border-bottom:1pt solid #000000;height:3px;font-size:1px;line-height:1px;">&nbsp;</td></tr></table>`;
+  const judulAsesmenUpper = escapeHtml(
+    formatKopJudulAsesmen(input.jenisAsesmen, input.semester),
+  );
 
   const htmlDocument = `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="id">
@@ -317,28 +336,44 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   <meta charset="utf-8" />
   <title>${escapeHtml(pkg.judulAsesmen)}</title>
   <style>
-    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #0f172a; line-height: 1.45; }
-    h1 { font-size: 13.5pt; margin: 0 0 4px 0; text-align: center; }
-    h2 { font-size: 12pt; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
+    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #000000; line-height: 1.4; }
+    h1 { font-size: 13pt; margin: 0 0 4px 0; text-align: center; }
+    h2 { font-size: 11.5pt; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
   </style>
 </head>
 <body>
   ${kopHeaderHtml}
-  <table style="width:100%;border-top:2px solid #0f172a;border-bottom:1px solid #0f172a;margin:8px 0 12px 0;padding:4px 0;font-size:10pt;">
+  ${doubleRuleHtml}
+  <p style="text-align:center;font-weight:bold;font-size:12pt;margin:12px 0 0 0;text-transform:uppercase;">${judulAsesmenUpper}</p>
+  <p style="text-align:center;font-weight:bold;font-size:11.5pt;margin:2px 0 12px 0;text-transform:uppercase;">TAHUN PELAJARAN ${escapeHtml(input.tahunAjaran)}</p>
+  <table style="width:100%;border-collapse:collapse;margin:4px 0 10px 0;font-size:11pt;">
     <tr>
-      <td><b>Mata Pelajaran:</b> ${escapeHtml(input.mataPelajaran)}</td>
-      <td><b>Kelas / Fase:</b> ${input.kelas} (${escapeHtml(pkg.faseKurikulum)})</td>
-      <td><b>Semester:</b> ${input.semester} (${input.semester === 1 ? 'Ganjil' : 'Genap'})</td>
+      <td style="width:118px;padding:2px 0;vertical-align:top;">Mata Pelajaran</td>
+      <td style="width:14px;padding:2px 0;vertical-align:top;">:</td>
+      <td style="width:36%;padding:2px 8px 2px 0;vertical-align:top;">${escapeHtml(input.mataPelajaran)}</td>
+      <td style="width:54px;padding:2px 0;vertical-align:top;">Nama</td>
+      <td style="width:14px;padding:2px 0;vertical-align:top;">:</td>
+      <td style="border-bottom:1px solid #000000;padding:2px 0;">&nbsp;</td>
     </tr>
     <tr>
-      <td><b>Nama Siswa:</b> ______________________</td>
-      <td><b>No. Absen:</b> ________</td>
-      <td><b>Alokasi Waktu:</b> ${escapeHtml(input.alokasiWaktu)}</td>
+      <td style="padding:2px 0;vertical-align:top;">Kelas</td>
+      <td style="padding:2px 0;vertical-align:top;">:</td>
+      <td style="padding:2px 8px 2px 0;vertical-align:top;">${escapeHtml(formatKelasTerbilang(input.kelas))}</td>
+      <td style="padding:2px 0;vertical-align:top;">NISN</td>
+      <td style="padding:2px 0;vertical-align:top;">:</td>
+      <td style="border-bottom:1px solid #000000;padding:2px 0;">&nbsp;</td>
+    </tr>
+    <tr>
+      <td style="padding:2px 0;vertical-align:top;">Alokasi Waktu</td>
+      <td style="padding:2px 0;vertical-align:top;">:</td>
+      <td style="padding:2px 8px 2px 0;vertical-align:top;">${escapeHtml(input.alokasiWaktu)}</td>
+      <td colspan="3"></td>
     </tr>
   </table>
-  <p style="margin:6px 0 2px 0;"><b>Petunjuk Umum:</b></p>
-  <ol style="margin:0 0 12px 18px;padding:0;font-size:10pt;">
-    ${pkg.petunjukUmum.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+  ${doubleRuleHtml}
+  <p style="margin:12px 0 3px 0;font-size:11pt;"><b>Petunjuk Umum:</b></p>
+  <ol style="margin:0 0 12px 20px;padding:0;font-size:11pt;">
+    ${pkg.petunjukUmum.map((p) => `<li style="margin-bottom:2px;">${escapeHtml(p)}</li>`).join('')}
   </ol>
   ${stimulusHtml}
   ${pkg.pilihanGanda.length > 0 ? `<h2>I. Pilihan Ganda</h2>${pgHtml}` : ''}

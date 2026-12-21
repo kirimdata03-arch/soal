@@ -78,6 +78,41 @@ export function getFaseInfo(kelas: number): { fase: string; rentang: string; jum
   return { fase: 'Fase C', rentang: 'Kelas 5–6', jumlahOpsi: 4 };
 }
 
+const KELAS_TERBILANG: Record<number, string> = {
+  1: 'Satu',
+  2: 'Dua',
+  3: 'Tiga',
+  4: 'Empat',
+  5: 'Lima',
+  6: 'Enam',
+};
+
+export function formatKelasTerbilang(kelas: number): string {
+  const kata = KELAS_TERBILANG[kelas];
+  return kata ? `${kelas} (${kata})` : String(kelas);
+}
+
+export function formatAlamatKop(alamat: string): string {
+  const trimmed = alamat.trim();
+  if (!trimmed) return '';
+  return /^alamat\s*:/i.test(trimmed) ? trimmed : `Alamat : ${trimmed}`;
+}
+
+export function formatKopJudulAsesmen(jenisAsesmen: string, semester: 1 | 2): string {
+  const semLabel = semester === 1 ? 'GANJIL' : 'GENAP';
+  const cleaned = (jenisAsesmen || 'Asesmen Sumatif Akhir Semester')
+    .replace(/\s*\((ASAS|ASTS|STS|SAS|PAS|PAT)\)\s*/gi, '')
+    .trim()
+    .toUpperCase();
+  if (/GANJIL|GENAP/i.test(cleaned)) {
+    return cleaned;
+  }
+  if (/SEMESTER$/i.test(cleaned)) {
+    return `${cleaned} ${semLabel}`;
+  }
+  return `${cleaned} SEMESTER ${semLabel}`;
+}
+
 export const DEFAULT_SOAL_INPUT: SoalRequestInput = {
   mataPelajaran: 'Matematika',
   kelas: 4,
@@ -93,15 +128,16 @@ export const DEFAULT_SOAL_INPUT: SoalRequestInput = {
   jumlahIsianSingkat: 3,
   jumlahUraian: 2,
   tingkatKesulitan: 'proporsional',
-  namaInstansi: '',
-  namaSekolah: 'UPT SD Bentenna Bisa',
-  alamatSekolah: '',
+  namaInstansi: 'PEMERINTAH KABUPATEN LUWU UTARA',
+  namaDinas: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
+  namaSekolah: 'UPT SD NEGERI 029 BENTENNA',
+  alamatSekolah: 'Jl. Trans Sulawesi Desa Baebunta Kec. Baebunta Kab. Luwu Utara',
   logoPemerintah: '',
   logoSekolah: '',
   namaGuru: '',
   alokasiWaktu: '60 Menit',
   tahunAjaran: '2026/2027',
-  jenisAsesmen: 'Asesmen Sumatif Lingkup Materi',
+  jenisAsesmen: 'Asesmen Sumatif Akhir Semester (ASAS)',
 };
 
 export interface SoalPreset {

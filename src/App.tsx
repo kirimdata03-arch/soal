@@ -46,6 +46,7 @@ export default function App() {
       setFormInput((prev) => ({
         ...prev,
         namaInstansi: savedKop.namaInstansi ?? prev.namaInstansi,
+        namaDinas: savedKop.namaDinas ?? prev.namaDinas,
         namaSekolah: savedKop.namaSekolah || prev.namaSekolah,
         alamatSekolah: savedKop.alamatSekolah ?? prev.alamatSekolah,
         logoPemerintah: savedKop.logoPemerintah ?? prev.logoPemerintah,
@@ -60,17 +61,20 @@ export default function App() {
     setFormInput(next);
     const kopChanged =
       next.namaInstansi !== formInput.namaInstansi ||
+      next.namaDinas !== formInput.namaDinas ||
       next.namaSekolah !== formInput.namaSekolah ||
       next.alamatSekolah !== formInput.alamatSekolah ||
       next.logoPemerintah !== formInput.logoPemerintah ||
       next.logoSekolah !== formInput.logoSekolah ||
       next.namaGuru !== formInput.namaGuru ||
       next.alokasiWaktu !== formInput.alokasiWaktu ||
-      next.tahunAjaran !== formInput.tahunAjaran;
+      next.tahunAjaran !== formInput.tahunAjaran ||
+      next.jenisAsesmen !== formInput.jenisAsesmen;
 
     if (kopChanged) {
       saveKopSettings({
         namaInstansi: next.namaInstansi,
+        namaDinas: next.namaDinas,
         namaSekolah: next.namaSekolah,
         alamatSekolah: next.alamatSekolah,
         logoPemerintah: next.logoPemerintah,
@@ -84,6 +88,7 @@ export default function App() {
           input: {
             ...currentPackage.input,
             namaInstansi: next.namaInstansi,
+            namaDinas: next.namaDinas,
             namaSekolah: next.namaSekolah,
             alamatSekolah: next.alamatSekolah,
             logoPemerintah: next.logoPemerintah,
@@ -91,6 +96,7 @@ export default function App() {
             namaGuru: next.namaGuru,
             alokasiWaktu: next.alokasiWaktu,
             tahunAjaran: next.tahunAjaran,
+            jenisAsesmen: next.jenisAsesmen,
           },
         };
         setCurrentPackage(synced);
@@ -191,6 +197,7 @@ export default function App() {
         input: {
           ...rawGenerated.input,
           namaInstansi: formInput.namaInstansi,
+          namaDinas: formInput.namaDinas,
           namaSekolah: formInput.namaSekolah,
           alamatSekolah: formInput.alamatSekolah,
           logoPemerintah: formInput.logoPemerintah,
@@ -222,6 +229,7 @@ export default function App() {
     setFormInput({
       ...DEFAULT_SOAL_INPUT,
       namaInstansi: formInput.namaInstansi,
+      namaDinas: formInput.namaDinas,
       namaSekolah: formInput.namaSekolah,
       alamatSekolah: formInput.alamatSekolah,
       logoPemerintah: formInput.logoPemerintah,
@@ -273,6 +281,7 @@ export default function App() {
       ...DEFAULT_SOAL_INPUT,
       ...pkg.input,
       namaInstansi: pkg.input.namaInstansi ?? '',
+      namaDinas: pkg.input.namaDinas ?? '',
       alamatSekolah: pkg.input.alamatSekolah ?? '',
       logoPemerintah: pkg.input.logoPemerintah ?? '',
       logoSekolah: pkg.input.logoSekolah ?? '',

@@ -46,6 +46,7 @@ interface RequestPayload {
   jumlahUraian?: number;
   tingkatKesulitan?: string;
   namaInstansi?: string;
+  namaDinas?: string;
   namaSekolah?: string;
   alamatSekolah?: string;
   namaGuru?: string;
@@ -835,6 +836,7 @@ export default async function handler(req: ServerlessReq, res: ServerlessRes) {
     jumlahUraian,
     tingkatKesulitan,
     namaInstansi: String(body.namaInstansi ?? '').trim(),
+    namaDinas: String(body.namaDinas ?? '').trim(),
     namaSekolah: String(body.namaSekolah ?? '').trim(),
     alamatSekolah: String(body.alamatSekolah ?? '').trim(),
     logoPemerintah: '',

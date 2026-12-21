@@ -47,6 +47,7 @@ export interface SoalRequestInput {
   jumlahUraian: number;
   tingkatKesulitan: LevelKesulitan;
   namaInstansi: string;
+  namaDinas: string;
   namaSekolah: string;
   alamatSekolah: string;
   logoPemerintah: string;

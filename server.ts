@@ -50,6 +50,7 @@ interface RequestPayload {
   jumlahUraian?: number;
   tingkatKesulitan?: string;
   namaInstansi?: string;
+  namaDinas?: string;
   namaSekolah?: string;
   alamatSekolah?: string;
   namaGuru?: string;
@@ -820,6 +821,7 @@ app.post('/api/generate-soal', async (req, res) => {
     jumlahUraian,
     tingkatKesulitan,
     namaInstansi: String(body.namaInstansi ?? '').trim(),
+    namaDinas: String(body.namaDinas ?? '').trim(),
     namaSekolah: String(body.namaSekolah ?? '').trim(),
     alamatSekolah: String(body.alamatSekolah ?? '').trim(),
     logoPemerintah: '',
