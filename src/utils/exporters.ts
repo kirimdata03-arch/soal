@@ -336,12 +336,21 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   <meta charset="utf-8" />
   <title>${escapeHtml(pkg.judulAsesmen)}</title>
   <style>
-    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #000000; line-height: 1.4; }
+    @page WordSection1 {
+      size: 215mm 330mm;
+      margin: 14mm 16mm 16mm 16mm;
+    }
+    div.WordSection1 {
+      page: WordSection1;
+    }
+    body { font-family: "Times New Roman", serif; font-size: 11pt; color: #000000; line-height: 1.5; }
     h1 { font-size: 13pt; margin: 0 0 4px 0; text-align: center; }
     h2 { font-size: 11.5pt; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 2px; }
+    p, li, td { line-height: 1.5; }
   </style>
 </head>
 <body>
+  <div class="WordSection1">
   ${kopHeaderHtml}
   ${doubleRuleHtml}
   <p style="text-align:center;font-weight:bold;font-size:12pt;margin:12px 0 0 0;text-transform:uppercase;">${judulAsesmenUpper}</p>
@@ -389,6 +398,7 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   <h1>KUNCI JAWABAN, RUBRIK &amp; PEMBAHASAN</h1>
   ${kunciHtml}
   ${pkg.catatanGuru ? `<p style="margin-top:12px;font-size:10pt;"><b>Catatan Guru:</b> ${escapeHtml(pkg.catatanGuru)}</p>` : ''}
+  </div>
 </body>
 </html>`;
 

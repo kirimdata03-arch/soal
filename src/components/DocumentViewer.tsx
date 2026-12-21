@@ -327,7 +327,7 @@ export function DocumentViewer({
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>Ekspor Word (.doc)</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span>Siap Cetak A4</span>
+                <span>Siap Cetak F4</span>
               </div>
             </div>
           </div>
@@ -364,7 +364,7 @@ export function DocumentViewer({
               Kunci, Rubrik &amp; Ekspor
             </h3>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Dilengkapi pembahasan jelas, pedoman penskoran uraian, penyuntingan butir langsung, unduhan Word (.doc), dan cetak A4.
+              Dilengkapi pembahasan jelas, pedoman penskoran uraian, penyuntingan butir langsung, unduhan Word (.doc), dan cetak F4.
             </p>
           </div>
         </div>
@@ -480,7 +480,7 @@ export function DocumentViewer({
       </div>
 
       {/* Lembar Kertas Dokumen Siap Cetak */}
-      <article className="bg-white border border-sky-100 rounded-2xl shadow-[0_2px_6px_rgba(15,23,42,0.04),0_18px_44px_-14px_rgba(14,116,144,0.14)] p-6 sm:p-10 print-surface font-serif text-slate-900">
+      <article className="bg-white border border-sky-100 rounded-2xl shadow-[0_2px_6px_rgba(15,23,42,0.04),0_18px_44px_-14px_rgba(14,116,144,0.14)] p-6 sm:p-10 print-surface font-serif leading-[1.5] text-slate-900">
         {/* BAGIAN 1: NASKAH SOAL */}
         {showNaskah && (
           <section>
@@ -597,7 +597,7 @@ export function DocumentViewer({
               <p className="text-[13.5px] sm:text-[14px] font-bold mb-1">
                 Petunjuk Umum:
               </p>
-              <ol className="list-decimal list-outside pl-5 space-y-0.5 text-[13px] sm:text-[14px] leading-snug">
+              <ol className="list-decimal list-outside pl-5 space-y-0.5 text-[13px] sm:text-[14px] leading-[1.5]">
                 {paket.petunjukUmum.map((p, idx) => (
                   <li key={idx} className="pl-1">
                     {p}
@@ -643,7 +643,7 @@ export function DocumentViewer({
                       }
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-[15px] leading-relaxed text-slate-800 whitespace-pre-line max-w-[72ch]">
+                        <p className="text-[15px] leading-[1.5] text-slate-800 whitespace-pre-line max-w-[72ch]">
                           {stim.isi}
                         </p>
                       </div>
@@ -831,7 +831,7 @@ export function DocumentViewer({
                                     }
                                   >
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-[15px] leading-relaxed text-slate-900">
+                                      <p className="text-[15px] leading-[1.5] text-slate-900">
                                         {q.stimulusId && (
                                           <span className="font-sans text-xs italic text-slate-500 mr-1.5">
                                             (Perhatikan {q.stimulusId})
@@ -993,7 +993,7 @@ export function DocumentViewer({
                                       : ''
                                   }
                                 >
-                                  <p className="flex-1 min-w-0 text-[15px] leading-relaxed text-slate-900">
+                                  <p className="flex-1 min-w-0 text-[15px] leading-[1.5] text-slate-900">
                                     {q.stimulusId && (
                                       <span className="font-sans text-xs italic text-slate-500 mr-1.5">
                                         (Perhatikan {q.stimulusId})
@@ -1140,7 +1140,7 @@ export function DocumentViewer({
                                     }
                                   >
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-[15px] leading-relaxed text-slate-900">
+                                      <p className="text-[15px] leading-[1.5] text-slate-900">
                                         {q.stimulusId && (
                                           <span className="font-sans text-xs italic text-slate-500 mr-1.5">
                                             (Perhatikan {q.stimulusId})
@@ -1217,20 +1217,20 @@ export function DocumentViewer({
               {paket.input.capaianPembelajaran && (
                 <div className="md:col-span-2 pb-3 border-b border-sky-200/60 print:border-slate-200">
                   <dt className="font-semibold text-slate-900">Capaian Pembelajaran (CP)</dt>
-                  <dd className="text-slate-700 mt-0.5 leading-relaxed">
+                  <dd className="text-slate-700 mt-0.5 leading-[1.5]">
                     {paket.input.capaianPembelajaran}
                   </dd>
                 </div>
               )}
               <div>
                 <dt className="font-semibold text-slate-900">Tujuan Pembelajaran (TP)</dt>
-                <dd className="text-slate-700 mt-0.5 leading-relaxed">
+                <dd className="text-slate-700 mt-0.5 leading-[1.5]">
                   {paket.input.tujuanPembelajaran}
                 </dd>
               </div>
               <div>
                 <dt className="font-semibold text-slate-900">Materi Pokok / Konteks</dt>
-                <dd className="text-slate-700 mt-0.5 leading-relaxed">
+                <dd className="text-slate-700 mt-0.5 leading-[1.5]">
                   {paket.input.materiPokok}
                 </dd>
               </div>
@@ -1269,7 +1269,7 @@ export function DocumentViewer({
                       <td className="border border-slate-300 px-3 py-2 text-slate-800">
                         {row.bentukSoal}
                       </td>
-                      <td className="border border-slate-300 px-3 py-2 text-slate-700 leading-relaxed">
+                      <td className="border border-slate-300 px-3 py-2 text-slate-700 leading-[1.5]">
                         {row.indikatorSoal}
                       </td>
                       <td className="border border-slate-300 px-2.5 py-2 text-center text-slate-800">
@@ -1364,7 +1364,7 @@ export function DocumentViewer({
                           {q.levelKognitif} · {q.skor} poin
                         </span>
                       </div>
-                      <p className="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                      <p className="text-xs text-slate-700 mt-1.5 leading-[1.5]">
                         {q.pembahasan}
                       </p>
                     </div>
@@ -1398,7 +1398,7 @@ export function DocumentViewer({
                           Alternatif jawaban yang diterima: {q.alternatifJawaban}
                         </p>
                       )}
-                      <p className="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                      <p className="text-xs text-slate-700 mt-1.5 leading-[1.5]">
                         {q.pembahasan}
                       </p>
                     </div>
@@ -1427,7 +1427,7 @@ export function DocumentViewer({
                           {q.levelKognitif} · Skor Maksimal {q.skorMaksimal} poin
                         </span>
                       </div>
-                      <p className="text-xs text-slate-800 mt-2.5 leading-relaxed">
+                      <p className="text-xs text-slate-800 mt-2.5 leading-[1.5]">
                         <strong className="font-semibold">Contoh Jawaban:</strong>{' '}
                         {q.kunciJawaban}
                       </p>
@@ -1457,7 +1457,7 @@ export function DocumentViewer({
                           </tbody>
                         </table>
                       </div>
-                      <p className="text-xs text-slate-700 mt-3 leading-relaxed">
+                      <p className="text-xs text-slate-700 mt-3 leading-[1.5]">
                         <strong className="font-semibold">Pembahasan:</strong>{' '}
                         {q.pembahasan}
                       </p>
@@ -1469,7 +1469,7 @@ export function DocumentViewer({
 
             {/* Catatan Guru & Tanda Tangan */}
             {paket.catatanGuru && (
-              <div className="p-4 border border-sky-200/80 print:border-slate-200 rounded-xl bg-sky-50/50 print:bg-slate-50/70 text-xs text-slate-700 leading-relaxed print-avoid-break">
+              <div className="p-4 border border-sky-200/80 print:border-slate-200 rounded-xl bg-sky-50/50 print:bg-slate-50/70 text-xs text-slate-700 leading-[1.5] print-avoid-break">
                 <strong className="font-semibold text-slate-900">
                   Catatan Pelaksanaan Guru:
                 </strong>{' '}

@@ -68,10 +68,10 @@
   }
 }
 
-/* Crisp A4 exam-sheet printing styles */
+/* Crisp F4 / Folio exam-sheet printing styles (215mm x 330mm) */
 @media print {
   @page {
-    size: A4 portrait;
+    size: 215mm 330mm;
     margin: 14mm 16mm 16mm 16mm;
   }
 
@@ -83,6 +83,7 @@
     margin: 0 !important;
     padding: 0 !important;
     font-size: 10.5pt;
+    line-height: 1.5 !important;
   }
 
   .print-hidden {
@@ -98,6 +99,7 @@
     max-width: 100% !important;
     width: 100% !important;
     background: #ffffff !important;
+    line-height: 1.5 !important;
   }
 
   .print-page-break {

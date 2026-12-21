@@ -138,64 +138,104 @@ interface SoalFormProps {
 
 interface NumberStepperProps {
   id: string;
+  toggleId: string;
   label: string;
   helper: string;
   value: number;
-  min: number;
+  minEnabled: number;
   max: number;
+  defaultOnCheck: number;
   onChange: (next: number) => void;
 }
 
 function NumberStepper({
   id,
+  toggleId,
   label,
   helper,
   value,
-  min,
+  minEnabled,
   max,
+  defaultOnCheck,
   onChange,
 }: NumberStepperProps) {
+  const lastPositiveRef = useRef<number>(value > 0 ? value : defaultOnCheck);
+  if (value > 0) {
+    lastPositiveRef.current = value;
+  }
+  const checked = value > 0;
+
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b border-sky-100/80 last:border-b-0">
-      <div className="min-w-0">
-        <label htmlFor={id} className="block text-sm font-medium text-slate-900">
-          {label}
-        </label>
-        <p className="text-xs text-slate-500 mt-0.5">{helper}</p>
-      </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          aria-label={`Kurangi jumlah ${label}`}
-          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 hover:border-sky-300 disabled:opacity-35 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          <Minus className="h-3.5 w-3.5" />
-        </button>
+    <div className="py-3 border-b border-sky-100/80 last:border-b-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <label
+            htmlFor={toggleId}
+            className="text-sm font-medium text-slate-900 cursor-pointer"
+          >
+            {label}
+          </label>
+          <p className="text-xs text-slate-500 mt-0.5">{helper}</p>
+        </div>
         <input
-          id={id}
-          type="number"
-          min={min}
-          max={max}
-          value={value}
+          id={toggleId}
+          type="checkbox"
+          checked={checked}
           onChange={(e) => {
-            const parsed = Number(e.target.value);
-            if (!Number.isFinite(parsed)) return;
-            onChange(Math.max(min, Math.min(max, Math.round(parsed))));
+            if (e.target.checked) {
+              const restored = Math.max(
+                minEnabled,
+                Math.min(max, lastPositiveRef.current || defaultOnCheck),
+              );
+              onChange(restored);
+            } else {
+              onChange(0);
+            }
           }}
-          className="h-9 w-12 text-center text-sm font-bold tabular-nums font-mono rounded-lg border border-sky-200/80 bg-sky-50/40 text-sky-950"
+          className="h-4.5 w-4.5 accent-sky-600 rounded cursor-pointer shrink-0"
         />
-        <button
-          type="button"
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value >= max}
-          aria-label={`Tambah jumlah ${label}`}
-          className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 hover:border-sky-300 disabled:opacity-35 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" />
-        </button>
       </div>
+
+      {checked && (
+        <div className="flex items-center justify-between gap-3 mt-2.5 pl-0.5">
+          <label htmlFor={id} className="text-xs font-medium text-slate-600">
+            Jumlah soal
+          </label>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onChange(Math.max(minEnabled, value - 1))}
+              disabled={value <= minEnabled}
+              aria-label={`Kurangi jumlah ${label}`}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 hover:border-sky-300 disabled:opacity-35 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <input
+              id={id}
+              type="number"
+              min={minEnabled}
+              max={max}
+              value={value}
+              onChange={(e) => {
+                const parsed = Number(e.target.value);
+                if (!Number.isFinite(parsed)) return;
+                onChange(Math.max(minEnabled, Math.min(max, Math.round(parsed))));
+              }}
+              className="h-8 w-12 text-center text-sm font-bold tabular-nums font-mono rounded-lg border border-sky-200/80 bg-sky-50/40 text-sky-950"
+            />
+            <button
+              type="button"
+              onClick={() => onChange(Math.min(max, value + 1))}
+              disabled={value >= max}
+              aria-label={`Tambah jumlah ${label}`}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-sky-200/80 bg-white text-sky-700 hover:bg-sky-50 hover:border-sky-300 disabled:opacity-35 disabled:hover:bg-white disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -665,31 +705,37 @@ export function SoalForm({
 
           <NumberStepper
             id="jumlah-pg"
+            toggleId="toggle-pg"
             label="Pilihan Ganda Biasa"
             helper={`${faseInfo.jumlahOpsi} opsi (${value.kelas <= 2 ? 'A–C' : 'A–D'}) · bobot 1 poin`}
             value={value.jumlahPilihanGanda}
-            min={0}
+            minEnabled={1}
             max={20}
+            defaultOnCheck={5}
             onChange={(next) => update('jumlahPilihanGanda', next)}
           />
 
           <NumberStepper
             id="jumlah-isian"
+            toggleId="toggle-isian"
             label="Isian Singkat & Melengkapi"
             helper="Kalimat rumpang / jawaban pendek · bobot 2 poin"
             value={value.jumlahIsianSingkat}
-            min={0}
+            minEnabled={1}
             max={15}
+            defaultOnCheck={3}
             onChange={(next) => update('jumlahIsianSingkat', next)}
           />
 
           <NumberStepper
             id="jumlah-uraian"
+            toggleId="toggle-uraian"
             label="Uraian"
             helper="Dengan contoh jawaban & rubrik · bobot 4 poin"
             value={value.jumlahUraian}
-            min={0}
+            minEnabled={1}
             max={10}
+            defaultOnCheck={2}
             onChange={(next) => update('jumlahUraian', next)}
           />
 
