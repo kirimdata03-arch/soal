@@ -355,28 +355,28 @@ export function downloadAsWordDoc(pkg: GeneratedSoalPackage): void {
   ${doubleRuleHtml}
   <p style="text-align:center;font-weight:bold;font-size:12pt;margin:12px 0 0 0;text-transform:uppercase;">${judulAsesmenUpper}</p>
   <p style="text-align:center;font-weight:bold;font-size:11.5pt;margin:2px 0 12px 0;text-transform:uppercase;">TAHUN PELAJARAN ${escapeHtml(input.tahunAjaran)}</p>
-  <table style="width:100%;border-collapse:collapse;margin:4px 0 10px 0;font-size:11pt;">
+  <table style="width:100%;border-collapse:collapse;margin:6px 0 12px 0;font-size:11pt;line-height:150%;">
     <tr>
-      <td style="width:118px;padding:2px 0;vertical-align:top;">Mata Pelajaran</td>
-      <td style="width:14px;padding:2px 0;vertical-align:top;">:</td>
-      <td style="width:36%;padding:2px 8px 2px 0;vertical-align:top;">${escapeHtml(input.mataPelajaran)}</td>
-      <td style="width:54px;padding:2px 0;vertical-align:top;">Nama</td>
-      <td style="width:14px;padding:2px 0;vertical-align:top;">:</td>
-      <td style="border-bottom:1px solid #000000;padding:2px 0;">&nbsp;</td>
+      <td style="width:118px;padding:4px 0;vertical-align:top;line-height:150%;">Mata Pelajaran</td>
+      <td style="width:14px;padding:4px 0;vertical-align:top;line-height:150%;">:</td>
+      <td style="width:36%;padding:4px 8px 4px 0;vertical-align:top;line-height:150%;">${escapeHtml(input.mataPelajaran)}</td>
+      <td style="width:54px;padding:4px 0;vertical-align:top;line-height:150%;">Nama</td>
+      <td style="width:14px;padding:4px 0;vertical-align:top;line-height:150%;">:</td>
+      <td style="border-bottom:1px solid #000000;padding:4px 0;line-height:150%;">&nbsp;</td>
     </tr>
     <tr>
-      <td style="padding:2px 0;vertical-align:top;">Kelas</td>
-      <td style="padding:2px 0;vertical-align:top;">:</td>
-      <td style="padding:2px 8px 2px 0;vertical-align:top;">${escapeHtml(formatKelasTerbilang(input.kelas))}</td>
-      <td style="padding:2px 0;vertical-align:top;">NISN</td>
-      <td style="padding:2px 0;vertical-align:top;">:</td>
-      <td style="border-bottom:1px solid #000000;padding:2px 0;">&nbsp;</td>
+      <td style="padding:4px 0;vertical-align:top;line-height:150%;">Kelas</td>
+      <td style="padding:4px 0;vertical-align:top;line-height:150%;">:</td>
+      <td style="padding:4px 8px 4px 0;vertical-align:top;line-height:150%;">${escapeHtml(formatKelasTerbilang(input.kelas))}</td>
+      <td style="padding:4px 0;vertical-align:top;line-height:150%;">NISN</td>
+      <td style="padding:4px 0;vertical-align:top;line-height:150%;">:</td>
+      <td style="border-bottom:1px solid #000000;padding:4px 0;line-height:150%;">&nbsp;</td>
     </tr>
     <tr>
-      <td style="padding:2px 0;vertical-align:top;">Alokasi Waktu</td>
-      <td style="padding:2px 0;vertical-align:top;">:</td>
-      <td style="padding:2px 8px 2px 0;vertical-align:top;">${escapeHtml(input.alokasiWaktu)}</td>
-      <td colspan="3"></td>
+      <td style="padding:4px 0;vertical-align:top;line-height:150%;">Alokasi Waktu</td>
+      <td style="padding:4px 0;vertical-align:top;line-height:150%;">:</td>
+      <td style="padding:4px 8px 4px 0;vertical-align:top;line-height:150%;">${escapeHtml(input.alokasiWaktu)}</td>
+      <td colspan="3" style="padding:4px 0;line-height:150%;"></td>
     </tr>
   </table>
   ${doubleRuleHtml}

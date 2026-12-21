@@ -556,35 +556,35 @@ export function DocumentViewer({
             </header>
 
             {/* Identitas Ujian & Siswa (2 kolom sesuai format KOP) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-1.5 py-2 font-serif text-[13px] sm:text-[14px] text-slate-900">
-              <div className="space-y-1">
-                <div className="grid grid-cols-[118px_14px_1fr] items-baseline">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2 py-2.5 font-serif text-[13px] sm:text-[14px] leading-[1.5] text-slate-900">
+              <div className="space-y-2">
+                <div className="grid grid-cols-[118px_14px_1fr] items-baseline leading-[1.5]">
                   <span>Mata Pelajaran</span>
                   <span>:</span>
                   <span>{paket.input.mataPelajaran}</span>
                 </div>
-                <div className="grid grid-cols-[118px_14px_1fr] items-baseline">
+                <div className="grid grid-cols-[118px_14px_1fr] items-baseline leading-[1.5]">
                   <span>Kelas</span>
                   <span>:</span>
                   <span>{formatKelasTerbilang(paket.input.kelas)}</span>
                 </div>
-                <div className="grid grid-cols-[118px_14px_1fr] items-baseline">
+                <div className="grid grid-cols-[118px_14px_1fr] items-baseline leading-[1.5]">
                   <span>Alokasi Waktu</span>
                   <span>:</span>
                   <span>{paket.input.alokasiWaktu}</span>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <div className="grid grid-cols-[64px_14px_1fr] items-baseline">
+              <div className="space-y-2">
+                <div className="grid grid-cols-[64px_14px_1fr] items-baseline leading-[1.5]">
                   <span>Nama</span>
                   <span>:</span>
-                  <span className="border-b border-slate-800 h-4">&nbsp;</span>
+                  <span className="border-b border-slate-800 h-5">&nbsp;</span>
                 </div>
-                <div className="grid grid-cols-[64px_14px_1fr] items-baseline">
+                <div className="grid grid-cols-[64px_14px_1fr] items-baseline leading-[1.5]">
                   <span>NISN</span>
                   <span>:</span>
-                  <span className="border-b border-slate-800 h-4">&nbsp;</span>
+                  <span className="border-b border-slate-800 h-5">&nbsp;</span>
                 </div>
               </div>
             </div>
